@@ -7,11 +7,23 @@ const postsDirectory = path.join(root, "content", "posts");
 const GENERATED_POST_PATTERN =
   /^evolution-\d{4}-\d{2}-\d{2}-(?:\d{2}|(?:\d{4}-)?[0-9a-f]{8})\.mdx$/;
 
+function shanghaiDate() {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Shanghai",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  return `${parts.find((part) => part.type === "year").value}-${
+    parts.find((part) => part.type === "month").value
+  }-${parts.find((part) => part.type === "day").value}`;
+}
+
 function parseEntry(section, dayIndex) {
   const [headingLine, ...rest] = section.trimEnd().split("\n");
   const body = rest.join("\n").trim();
   const rawTitle = headingLine.trim();
-  const date = rawTitle.match(/(\d{4}-\d{2}-\d{2})/)?.[1] ?? new Date().toISOString().slice(0, 10);
+  const date = rawTitle.match(/(\d{4}-\d{2}-\d{2})/)?.[1] ?? shanghaiDate();
   const sequence = String(dayIndex).padStart(2, "0");
   const withoutDate =
     rawTitle
@@ -78,8 +90,7 @@ function main() {
     .split(/^## /m)
     .slice(1)
     .map((section) => {
-      const date =
-        section.match(/(\d{4}-\d{2}-\d{2})/)?.[1] ?? new Date().toISOString().slice(0, 10);
+      const date = section.match(/(\d{4}-\d{2}-\d{2})/)?.[1] ?? shanghaiDate();
       const dayIndex = (dayCounters.get(date) ?? 0) + 1;
       dayCounters.set(date, dayIndex);
       return parseEntry(section, dayIndex);

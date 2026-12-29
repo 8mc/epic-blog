@@ -14,7 +14,7 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: `${basePath}/`,
     display: "standalone",
     background_color: "#f7f7f2",
-    theme_color: "#315c46",
+    theme_color: "#f7f7f2",
     lang: "zh-CN",
     icons: [{ src: `${basePath}/icon.svg`, sizes: "any", type: "image/svg+xml" }],
     shortcuts: [

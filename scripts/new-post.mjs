@@ -7,7 +7,15 @@ if (!slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
   process.exit(1);
 }
 
-const date = new Date().toISOString().slice(0, 10);
+const parts = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Asia/Shanghai",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+}).formatToParts(new Date());
+const date = `${parts.find((part) => part.type === "year").value}-${
+  parts.find((part) => part.type === "month").value
+}-${parts.find((part) => part.type === "day").value}`;
 const filePath = path.join(process.cwd(), "content", "posts", `${slug}.mdx`);
 if (fs.existsSync(filePath)) {
   console.error(`Post already exists: ${filePath}`);

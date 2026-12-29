@@ -46,7 +46,7 @@ const stats = [
   { value: "0", label: "数据库依赖", note: "内容即文件，无需后端服务" },
   { value: "2", label: "部署模式", note: "Node / Docker 与 GitHub Pages" },
   { value: "100%", label: "静态可导出", note: "任意 CDN 与静态托管可用" },
-  { value: "5", label: "质量门禁", note: "类型 · Lint · 测试 · 构建 · 审计" },
+  { value: "4", label: "质量门禁", note: "类型 · Lint · 测试 · 构建" },
 ];
 
 const features = [
@@ -58,7 +58,7 @@ const features = [
   {
     icon: Command,
     title: "命令式搜索",
-    text: "Ctrl / ⌘ + K 随时唤起，模糊匹配标题、摘要与标签，长文库也能快速定位。",
+    text: "演示博客内 Ctrl / ⌘ + K 随时唤起，模糊匹配标题、摘要与标签，长文库也能快速定位。",
   },
   {
     icon: Globe,
@@ -78,7 +78,7 @@ const features = [
   {
     icon: ShieldCheck,
     title: "工程质量门禁",
-    text: "TypeScript、ESLint、Prettier、Vitest 与 GitHub Actions 在每次提交时自动把关。",
+    text: "TypeScript、ESLint、Vitest 与 GitHub Actions 在每次提交时自动把关，Prettier 统一代码风格。",
   },
 ];
 
@@ -145,7 +145,7 @@ const roadmap = [
   "Git 支持的可视化编辑器与草稿工作流",
   "评论系统与 Webmention",
   "多语言内容与系列文章",
-  "全文搜索索引与阅读数据",
+  "正文全文索引与阅读数据",
   "更丰富的交互式 MDX 组件库",
 ];
 
@@ -568,7 +568,7 @@ export default function LandingPage() {
               准备好写下第一篇了吗？
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-sm leading-7 opacity-85 sm:text-base">
-              先逛逛在线演示，感受完整的阅读与写作体验；或者直接克隆仓库，让第一个想法在今天上线。
+              先逛逛在线演示，感受完整的阅读、搜索与主题体验；或者直接克隆仓库，让第一个想法在今天上线。
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link

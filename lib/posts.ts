@@ -36,6 +36,13 @@ function normalizeDate(value: unknown): string {
   return String(value ?? new Date().toISOString().slice(0, 10));
 }
 
+/** 中文按字数、英文按单词数统计，避免把中文文章标成「N 词」。 */
+function countContentUnits(content: string): number {
+  const cjkCharacters = content.match(/[\u3400-\u9fff\uf900-\ufaff]/g)?.length ?? 0;
+  const latinWords = content.match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g)?.length ?? 0;
+  return cjkCharacters + latinWords;
+}
+
 function readPostFile(fileName: string): Post | null {
   if (!fileName.endsWith(".mdx")) return null;
 
@@ -58,7 +65,7 @@ function readPostFile(fileName: string): Post | null {
     cover: frontmatter.cover,
     content,
     readingTime: stats.text.replace("min read", "分钟阅读"),
-    wordCount: stats.words,
+    wordCount: countContentUnits(content),
   };
 }
 

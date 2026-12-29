@@ -104,7 +104,7 @@ export default async function PostPage({ params }: PostPageProps) {
             <Clock className="h-3.5 w-3.5" /> {post.readingTime}
           </span>
           <span className="h-1 w-1 rounded-full bg-border" />
-          <span>{post.wordCount} 词</span>
+          <span>约 {post.wordCount} 字</span>
           <span className="ml-auto">
             <ShareButton title={post.title} />
           </span>

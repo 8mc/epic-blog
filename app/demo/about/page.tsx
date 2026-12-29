@@ -5,7 +5,7 @@ import { demoRoutes, siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "关于",
-  description: "关于 Epic Blog 演示博客的定位、技术栈与设计理念。",
+  description: "关于 Epic Blog 演示博客的定位与技术栈。",
   alternates: { canonical: demoRoutes.about },
 };
 
@@ -16,8 +16,8 @@ export default function AboutPage() {
       <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">关于这个博客</h1>
       <div className="prose prose-neutral dark:prose-invert mt-8 max-w-none prose-p:leading-8">
         <p>
-          Epic Blog
-          是一个关于技术、设计与创造的独立博客。我们相信，高质量的内容仍然值得被认真书写、被慢慢阅读。
+          这里是 Epic Blog
+          项目的在线演示博客，内容围绕技术、设计与创造展开。我们相信，高质量的内容仍然值得被认真书写、被慢慢阅读。
         </p>
         <p>
           这个站点使用 Next.js、TypeScript、MDX 与 Tailwind CSS
