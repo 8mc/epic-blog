@@ -19,7 +19,7 @@ export function SiteHeader({ posts }: { posts: SearchPost[] }) {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        setSearchOpen(true);
+        setSearchOpen((open) => !open);
       }
     };
     window.addEventListener("keydown", onKeyDown);

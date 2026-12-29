@@ -62,13 +62,21 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="zh-CN" suppressHydrationWarning>
       <body className="min-h-screen antialiased">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
+        >
+          跳到正文
+        </a>
         <ThemeProvider>
           <script
             type="application/ld+json"
             dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
           />
           <SiteHeader posts={posts} />
-          <main className="mx-auto max-w-6xl px-5 sm:px-8">{children}</main>
+          <main id="main-content" className="mx-auto max-w-6xl px-5 sm:px-8">
+            {children}
+          </main>
           <SiteFooter />
         </ThemeProvider>
       </body>
