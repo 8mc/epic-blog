@@ -59,15 +59,44 @@ cover: "/covers/orbit.svg"
 
 ## 部署
 
-### Docker
+项目支持两种部署模式。
+
+### Node.js / Docker
+
+默认模式使用 Next.js standalone 输出，适合 Node.js 服务器、Docker 或支持完整 Next.js 的平台。
+
+```bash
+npm run build
+npm run start
+```
+
+或使用 Docker：
 
 ```bash
 docker compose up --build -d
 ```
 
+### GitHub Pages
+
+`preview` 分支推送后，GitHub Actions 会自动执行静态导出并部署到 GitHub Pages。
+
+```bash
+npm run check:static
+```
+
+静态模式会：
+
+- 设置 `output: "export"` 并生成 `out/`
+- 使用 `/epic-blog` 作为 base path
+- 关闭 Next.js 图片优化
+- 将 RSS 等路由处理程序生成为静态文件
+- 写入 `.nojekyll`
+
+线上地址：<https://8mc.github.io/epic-blog/>
+
 ### 静态环境变量
 
-部署前设置 `NEXT_PUBLIC_SITE_URL` 为正式域名，以保证 canonical、RSS、Sitemap 与 Open Graph 使用正确地址。
+部署前设置 `NEXT_PUBLIC_SITE_URL` 为正式域名，以保证 canonical、RSS、Sitemap 与 Open Graph 使用正确地址。GitHub Pages 工作流已预设为 `https://8mc.github.io/epic-blog`。
 
 ## 目录结构
 

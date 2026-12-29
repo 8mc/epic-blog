@@ -7,15 +7,9 @@ export const metadata: Metadata = {
   description: "浏览全部文章，按关键词搜索或按主题筛选。",
 };
 
-export default async function PostsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ tag?: string }>;
-}) {
-  const { tag } = await searchParams;
+export default function PostsPage() {
   const posts = getAllPosts();
   const tags = getAllTags();
-  const initialTag = tag && tags.includes(tag) ? tag : "全部";
 
   return (
     <div className="py-14 sm:py-20">
@@ -26,7 +20,7 @@ export default async function PostsPage({
           共 {posts.length} 篇文章。按主题探索，或搜索你感兴趣的关键词。
         </p>
       </header>
-      <PostsExplorer posts={posts} tags={tags} initialTag={initialTag} />
+      <PostsExplorer posts={posts} tags={tags} />
     </div>
   );
 }

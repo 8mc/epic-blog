@@ -11,3 +11,6 @@
 - 冒烟测试：首页、文章页、关于页、RSS、Sitemap、Robots、封面图与 CSS 均返回 200。
 - 视觉检查：完成桌面端与移动端首页、桌面端文章页截图检查，并优化标题换行。
 - CI 修复：日期格式化固定使用 Asia/Shanghai，并在 UTC 环境下复现验证通过。
+- 双模式部署：默认保留 Node.js/Docker standalone 模式，新增 `STATIC_EXPORT=1` 静态导出模式。
+- GitHub Pages：新增 `/epic-blog` base path、静态 Metadata 路由、`.nojekyll` 与 preview 分支自动部署工作流。
+- 双模式验证：默认 standalone 构建与静态导出构建均通过；模拟 `/epic-blog/` 子路径的页面、RSS、Sitemap、Robots、图片与 CSS 均返回 200。

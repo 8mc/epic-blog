@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:static": "STATIC_EXPORT=1 NEXT_PUBLIC_BASE_PATH=/epic-blog NEXT_PUBLIC_SITE_URL=https://8mc.github.io/epic-blog npm run build",
     "postbuild": "node scripts/prepare-standalone.mjs",
     "start": "node .next/standalone/server.js",
     "lint": "eslint .",
@@ -15,7 +16,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "post": "node scripts/new-post.mjs",
-    "check": "npm run typecheck && npm run lint && npm run test && npm run build"
+    "check": "npm run typecheck && npm run lint && npm run test && npm run build",
+    "check:static": "npm run typecheck && npm run lint && npm run test && npm run build:static"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",

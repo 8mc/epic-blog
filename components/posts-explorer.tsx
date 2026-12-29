@@ -2,7 +2,7 @@
 
 import Fuse from "fuse.js";
 import { Search, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { PostCard } from "@/components/post-card";
 import type { Post } from "@/lib/posts";
 import { cn } from "@/lib/utils";
@@ -18,6 +18,26 @@ export function PostsExplorer({
 }) {
   const [query, setQuery] = useState("");
   const [activeTag, setActiveTag] = useState(initialTag);
+
+  useEffect(() => {
+    const tag = new URLSearchParams(window.location.search).get("tag");
+    if (tag && tags.includes(tag)) {
+      // 静态导出无法在服务端读取查询参数，水合后同步浏览器地址。
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setActiveTag(tag);
+    }
+  }, [tags]);
+
+  const selectTag = (tag: string) => {
+    setActiveTag(tag);
+    const url = new URL(window.location.href);
+    if (tag === "全部") {
+      url.searchParams.delete("tag");
+    } else {
+      url.searchParams.set("tag", tag);
+    }
+    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+  };
 
   const fuse = useMemo(
     () =>
@@ -64,7 +84,7 @@ export function PostsExplorer({
           <button
             key={tag}
             type="button"
-            onClick={() => setActiveTag(tag)}
+            onClick={() => selectTag(tag)}
             className={cn(
               "rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors",
               activeTag === tag
