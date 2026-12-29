@@ -15,3 +15,10 @@ export const siteConfig = {
 } as const;
 
 export type SiteConfig = typeof siteConfig;
+
+export function absoluteUrl(path: string) {
+  const basePath =
+    process.env.STATIC_EXPORT === "1" ? (process.env.NEXT_PUBLIC_BASE_PATH ?? "") : "";
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  return new URL(`${basePath}${normalizedPath}`, siteConfig.url).toString();
+}

@@ -10,7 +10,7 @@ import { ShareButton } from "@/components/share-button";
 import { TableOfContents } from "@/components/table-of-contents";
 import { getMDXComponents } from "@/mdx-components";
 import { getAllPosts, getAdjacentPosts, getPostBySlug } from "@/lib/posts";
-import { siteConfig } from "@/lib/site";
+import { absoluteUrl, siteConfig } from "@/lib/site";
 import { extractHeadings } from "@/lib/toc";
 import { formatDate } from "@/lib/utils";
 import remarkGfm from "remark-gfm";
@@ -42,13 +42,13 @@ export async function generateMetadata({ params }: PostPageProps): Promise<Metad
       modifiedTime: post.updated ?? post.date,
       authors: [siteConfig.author.name],
       tags: post.tags,
-      images: post.cover ? [{ url: post.cover }] : undefined,
+      images: post.cover ? [{ url: absoluteUrl(post.cover) }] : undefined,
     },
     twitter: {
       card: post.cover ? "summary_large_image" : "summary",
       title: post.title,
       description: post.summary,
-      images: post.cover ? [post.cover] : undefined,
+      images: post.cover ? [absoluteUrl(post.cover)] : undefined,
     },
   };
 }
@@ -67,7 +67,7 @@ export default async function PostPage({ params }: PostPageProps) {
     description: post.summary,
     datePublished: post.date,
     dateModified: post.updated ?? post.date,
-    image: post.cover ? new URL(post.cover, siteConfig.url).toString() : undefined,
+    image: post.cover ? absoluteUrl(post.cover) : undefined,
     author: { "@type": "Person", name: siteConfig.author.name, url: siteConfig.author.url },
     publisher: { "@type": "Organization", name: siteConfig.name },
     mainEntityOfPage: `${siteConfig.url}/posts/${post.slug}`,
