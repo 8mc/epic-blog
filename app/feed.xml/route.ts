@@ -1,5 +1,5 @@
 import { getAllPosts } from "@/lib/posts";
-import { demoRoutes, siteConfig } from "@/lib/site";
+import { absoluteUrl, demoRoutes, pageUrl, siteConfig } from "@/lib/site";
 
 export const dynamic = "force-static";
 
@@ -18,8 +18,8 @@ export function GET() {
     .map(
       (post) => `    <item>
       <title>${escapeXml(post.title)}</title>
-      <link>${siteConfig.url}${demoRoutes.post(post.slug)}</link>
-      <guid isPermaLink="true">${siteConfig.url}${demoRoutes.post(post.slug)}</guid>
+      <link>${pageUrl(demoRoutes.post(post.slug))}</link>
+      <guid isPermaLink="true">${pageUrl(demoRoutes.post(post.slug))}</guid>
       <description>${escapeXml(post.summary)}</description>
       <pubDate>${new Date(`${post.date}T00:00:00+08:00`).toUTCString()}</pubDate>
       ${post.tags.map((tag) => `<category>${escapeXml(tag)}</category>`).join("\n      ")}
@@ -31,11 +31,11 @@ export function GET() {
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>${escapeXml(siteConfig.demo.name)}</title>
-    <link>${siteConfig.url}${demoRoutes.home}</link>
+    <link>${pageUrl(demoRoutes.home)}</link>
     <description>${escapeXml(siteConfig.demo.description)}</description>
     <language>zh-CN</language>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
-    <atom:link href="${siteConfig.url}/feed.xml" rel="self" type="application/rss+xml" />
+    <atom:link href="${absoluteUrl("/feed.xml")}" rel="self" type="application/rss+xml" />
 ${items}
   </channel>
 </rss>`;

@@ -10,7 +10,7 @@ import { ShareButton } from "@/components/share-button";
 import { TableOfContents } from "@/components/table-of-contents";
 import { getMDXComponents } from "@/mdx-components";
 import { getAllPosts, getAdjacentPosts, getPostBySlug } from "@/lib/posts";
-import { absoluteUrl, assetPath, demoRoutes, siteConfig } from "@/lib/site";
+import { absoluteUrl, assetPath, demoRoutes, pageUrl, siteConfig } from "@/lib/site";
 import { extractHeadings } from "@/lib/toc";
 import { formatDate } from "@/lib/utils";
 import remarkGfm from "remark-gfm";
@@ -32,12 +32,12 @@ export async function generateMetadata({ params }: PostPageProps): Promise<Metad
   return {
     title: post.title,
     description: post.summary,
-    alternates: { canonical: demoRoutes.post(post.slug) },
+    alternates: { canonical: pageUrl(demoRoutes.post(post.slug)) },
     openGraph: {
       type: "article",
       title: post.title,
       description: post.summary,
-      url: demoRoutes.post(post.slug),
+      url: pageUrl(demoRoutes.post(post.slug)),
       publishedTime: post.date,
       modifiedTime: post.updated ?? post.date,
       authors: [siteConfig.author.name],
@@ -70,7 +70,7 @@ export default async function PostPage({ params }: PostPageProps) {
     image: post.cover ? absoluteUrl(post.cover) : undefined,
     author: { "@type": "Person", name: siteConfig.author.name, url: siteConfig.author.url },
     publisher: { "@type": "Organization", name: siteConfig.demo.name },
-    mainEntityOfPage: `${siteConfig.url}${demoRoutes.post(post.slug)}`,
+    mainEntityOfPage: pageUrl(demoRoutes.post(post.slug)),
     keywords: post.tags.join(", "),
   };
 

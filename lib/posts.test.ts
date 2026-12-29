@@ -15,7 +15,7 @@ describe("content posts", () => {
     expect(posts.map((post) => post.date)).toEqual(
       [...posts.map((post) => post.date)].sort().reverse(),
     );
-    expect(posts[0].slug).toBe("hello-epic-blog");
+    expect(posts[0].slug).toMatch(/^evolution-\d{4}-\d{2}-\d{2}-\d{2}$/);
   });
 
   it("exposes structured reading metadata", () => {

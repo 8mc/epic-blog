@@ -47,6 +47,30 @@ describe("site URLs", () => {
   });
 });
 
+describe("page URLs", () => {
+  it("omits trailing slashes in server mode", async () => {
+    process.env.STATIC_EXPORT = "0";
+    process.env.NEXT_PUBLIC_SITE_URL = "https://example.com";
+    const { pagePath, pageUrl } = await loadSite();
+    expect(pagePath("/demo/posts/hello/")).toBe("/demo/posts/hello");
+    expect(pagePath("/")).toBe("/");
+    expect(pageUrl("/demo/posts/hello")).toBe("https://example.com/demo/posts/hello");
+  });
+
+  it("applies base path and trailing slashes in static export mode", async () => {
+    process.env.STATIC_EXPORT = "1";
+    process.env.NEXT_PUBLIC_BASE_PATH = "/epic-blog";
+    process.env.NEXT_PUBLIC_SITE_URL = "https://8mc.github.io/epic-blog";
+    const { pagePath, pageUrl } = await loadSite();
+    expect(pagePath("/")).toBe("/epic-blog/");
+    expect(pagePath("/demo")).toBe("/epic-blog/demo/");
+    expect(pagePath("/demo/posts/hello/")).toBe("/epic-blog/demo/posts/hello/");
+    expect(pageUrl("/demo/posts/hello")).toBe(
+      "https://8mc.github.io/epic-blog/demo/posts/hello/",
+    );
+  });
+});
+
 describe("content asset paths", () => {
   it("leaves assets untouched in server mode", async () => {
     process.env.STATIC_EXPORT = "0";

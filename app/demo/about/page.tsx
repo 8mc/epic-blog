@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { Code2, Feather, GitBranch, Rss } from "lucide-react";
 import Link from "next/link";
-import { demoRoutes, siteConfig } from "@/lib/site";
+import { demoRoutes, pageUrl, siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "关于",
   description: "关于 Epic Blog 演示博客的定位与技术栈。",
-  alternates: { canonical: demoRoutes.about },
+  alternates: { canonical: pageUrl(demoRoutes.about) },
 };
 
 export default function AboutPage() {

@@ -49,6 +49,29 @@ export function absoluteUrl(path: string) {
 }
 
 /**
+ * 页面路径：静态导出遵循 trailingSlash 并拼接 basePath，Node 模式保持无结尾斜杠。
+ * canonical、Open Graph、JSON-LD、RSS、Sitemap 与 Manifest 均以此为准。
+ */
+export function pagePath(path: string) {
+  const normalized = path.startsWith("/") ? path : `/${path}`;
+  const staticExport = process.env.STATIC_EXPORT === "1";
+  const basePath = staticExport ? (process.env.NEXT_PUBLIC_BASE_PATH ?? "") : "";
+  const pathname = staticExport
+    ? normalized.endsWith("/")
+      ? normalized
+      : `${normalized}/`
+    : normalized.length > 1
+      ? normalized.replace(/\/+$/, "")
+      : normalized;
+  return `${basePath}${pathname}`;
+}
+
+/** 页面绝对 URL，用于 canonical、Open Graph、JSON-LD、RSS 与 Sitemap。 */
+export function pageUrl(path: string) {
+  return new URL(pagePath(path), siteConfig.url).toString();
+}
+
+/**
  * next/image 在静态导出（unoptimized）时不会自动拼接 basePath，
  * 内容中的站内图片路径需要显式补上前缀，否则 GitHub Pages 子路径下会 404。
  */

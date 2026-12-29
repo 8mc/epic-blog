@@ -3,7 +3,7 @@ import { DemoBanner } from "@/components/demo-banner";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getAllPosts } from "@/lib/posts";
-import { demoRoutes, siteConfig } from "@/lib/site";
+import { demoRoutes, pageUrl, siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: {
@@ -36,7 +36,7 @@ export default function DemoLayout({ children }: Readonly<{ children: React.Reac
     "@type": "Blog",
     name: siteConfig.demo.name,
     description: siteConfig.demo.description,
-    url: `${siteConfig.url}${demoRoutes.home}`,
+    url: pageUrl(demoRoutes.home),
     author: { "@type": "Person", name: siteConfig.author.name, url: siteConfig.author.url },
   };
 

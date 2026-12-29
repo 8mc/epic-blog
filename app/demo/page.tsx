@@ -4,10 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { PostCard } from "@/components/post-card";
 import { getAllPosts, getAllTags, getFeaturedPost } from "@/lib/posts";
-import { assetPath, demoRoutes, siteConfig } from "@/lib/site";
+import { assetPath, demoRoutes, pageUrl, siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = {
-  alternates: { canonical: demoRoutes.home },
+  alternates: { canonical: pageUrl(demoRoutes.home) },
 };
 
 export default function HomePage() {

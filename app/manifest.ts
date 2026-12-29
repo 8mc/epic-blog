@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { demoRoutes, siteConfig } from "@/lib/site";
+import { demoRoutes, pagePath, siteConfig } from "@/lib/site";
 
 export const dynamic = "force-static";
 
@@ -20,11 +20,11 @@ export default function manifest(): MetadataRoute.Manifest {
     shortcuts: [
       {
         name: "在线演示",
-        url: `${basePath}${demoRoutes.home}`,
+        url: pagePath(demoRoutes.home),
       },
       {
         name: "全部文章",
-        url: `${basePath}${demoRoutes.posts}`,
+        url: pagePath(demoRoutes.posts),
       },
     ],
   };

@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { PostsExplorer } from "@/components/posts-explorer";
 import { getAllPosts, getAllTags } from "@/lib/posts";
-import { demoRoutes } from "@/lib/site";
+import { demoRoutes, pageUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "全部文章",
   description: "浏览全部文章，按关键词搜索或按主题筛选。",
-  alternates: { canonical: demoRoutes.posts },
+  alternates: { canonical: pageUrl(demoRoutes.posts) },
 };
 
 export default function PostsPage() {

@@ -54,3 +54,15 @@
   - 一次性补齐并规范化此前全部进化记录对应的演示站文章。
 - 兼容性：仅进化日志文章的 URL 由带哈希命名迁移为日期序号命名，旧文件由脚本自动清理，RSS 与 Sitemap 同步更新；其余路由、构建模式与文章格式不变。
 - 验证结果：类型检查、Lint、全部单元测试、默认 standalone 构建与 GitHub Pages 静态导出构建全部通过；演示站文章列表、进化日志文章页、标签筛选与 RSS 均正常生成。
+
+## 2026-12-30 02:35 CST · 统一双模式 canonical、RSS 与 Sitemap 页面 URL
+
+- 改进点：SEO 与可维护性。GitHub Pages 静态导出启用了 `trailingSlash` 与 `/epic-blog` 子路径，但文章的 canonical、Open Graph、JSON-LD、RSS 链接和 Manifest 快捷方式仍生成无结尾斜杠的路径，而 Sitemap 带结尾斜杠；这导致搜索引擎收录的 canonical 与实际页面需要一次 301 跳转，且各元数据来源不一致。
+- 变更内容：
+  - `lib/site.ts`：新增 `pagePath()` 与 `pageUrl()`，按构建模式统一拼接 basePath 与结尾斜杠；保留 `absoluteUrl()` 与 `assetPath()` 处理静态资源、RSS 和 Sitemap 文件路径。
+  - `app/sitemap.ts`、`app/feed.xml/route.ts`、`app/robots.ts`：统一使用 `pageUrl()` / `absoluteUrl()` 生成页面与元数据 URL。
+  - `app/demo/layout.tsx`、`app/demo/page.tsx`、`app/demo/posts/page.tsx`、`app/demo/about/page.tsx`、`app/demo/posts/[slug]/page.tsx`：canonical、Open Graph、JSON-LD 全部改为 `pageUrl()` 输出。
+  - `app/manifest.ts`：快捷方式路径改用 `pagePath()`，在静态导出时指向带 basePath 与结尾斜杠的真实页面。
+  - `lib/site.test.ts`：补充 `pagePath` / `pageUrl` 在 Node 与静态模式下的行为测试；新增 `lib/seo.test.ts`，校验 Sitemap 与 RSS 中的文章 URL 在两种模式下完全一致。
+- 兼容性：仅修正静态导出下页面 URL 的结尾斜杠与元数据一致性，不改变路由结构、文章格式或构建模式；Node 模式的 URL 输出保持不变，无需迁移。
+- 验证结果：`npm run log:evolution` 生成 `evolution-2026-12-30-01.mdx`；`npm run typecheck`、`npm run lint`、`npm run test`（7 个测试文件 / 36 项测试）、`npm run build` 与 `npm run check:static` 全部通过；静态产物 `out/demo/posts/index.html`、`out/demo/posts/evolution-2026-12-30-01/index.html`、`out/feed.xml`、`out/sitemap.xml` 均已包含新文章，且 canonical、RSS 与 Sitemap 的 URL 完全一致。
