@@ -525,7 +525,7 @@ export default function LandingPage() {
               <SectionIntro
                 eyebrow="Roadmap"
                 title="它不是一次性的作品，而是一个持续进化的项目。"
-                description="项目由定时任务驱动，每 6 小时完成一项改进：功能、性能、SEO、可访问性、测试或文档，每次变更都记录在 EVOLUTION.md。"
+                description="项目由定时任务驱动，每天凌晨 02:30 完成一项改进：功能、性能、SEO、可访问性、测试或文档，每次变更都记录在 EVOLUTION.md 并同步到演示博客文章列表。"
               />
               <a
                 href={`${siteConfig.repository.url}/blob/main/EVOLUTION.md`}

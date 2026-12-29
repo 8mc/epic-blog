@@ -70,7 +70,12 @@ export function getAllPosts(options: { includeDrafts?: boolean } = {}): Post[] {
     .map(readPostFile)
     .filter((post): post is Post => Boolean(post))
     .filter((post) => options.includeDrafts || !post.draft)
-    .sort((a, b) => b.date.localeCompare(a.date));
+    .sort(
+      (a, b) =>
+        b.date.localeCompare(a.date) ||
+        Number(b.featured) - Number(a.featured) ||
+        b.slug.localeCompare(a.slug),
+    );
 }
 
 export function getPostBySlug(slug: string): Post | undefined {

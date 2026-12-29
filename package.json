@@ -1,6 +1,6 @@
 {
   "name": "epic-blog",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "description": "A modern, extensible MDX blog built with Next.js.",
   "scripts": {
@@ -16,6 +16,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "post": "node scripts/new-post.mjs",
+    "log:evolution": "node scripts/sync-evolution-posts.mjs",
     "check": "npm run typecheck && npm run lint && npm run test && npm run build",
     "check:static": "npm run typecheck && npm run lint && npm run test && npm run build:static"
   },

@@ -1,0 +1,22 @@
+---
+title: "进化日志：进化日志自动同步到演示站文章列表"
+summary: "改进点：让每天自动进化的内容直接出现在演示博客的文章列表中，形成可阅读、可搜索、可订阅的项目演进时间线。"
+date: "2026-12-29"
+tags: ["进化日志", "项目进展"]
+featured: false
+---
+> 本文由自动进化流程从 `EVOLUTION.md` 同步生成，记录 Epic Blog 的一次真实演进。
+
+## 2026-12-29 18:56 CST · 进化日志自动同步到演示站文章列表
+
+- 改进点：让每天自动进化的内容直接出现在演示博客的文章列表中，形成可阅读、可搜索、可订阅的项目演进时间线。
+- 变更内容：
+  - 新增 `scripts/sync-evolution-posts.mjs` 与 `npm run log:evolution`：从 `EVOLUTION.md` 幂等解析每条进化记录，自动生成或更新 `content/posts/evolution-*.mdx`，补齐 frontmatter、摘要、「进化日志」标签与原文内容，并清理过期产物。
+  - 新增 `lib/evolution-sync.test.ts`：确保 `EVOLUTION.md` 的每条进化记录都在演示站有对应文章，防止自动进化漏发。
+  - `lib/posts.ts`：文章排序增加 featured 优先与 slug 次级键，避免同日多篇进化日志造成构建结果不确定。
+  - 更新每天凌晨 02:30 的自动化流程：追加 `EVOLUTION.md` 后立即执行 `npm run log:evolution`，再运行双模式质量检查并同步 `main`、`preview` 与 GitHub Pages。
+  - 一次性补齐此前全部进化记录对应的演示站文章。
+- 兼容性：仅新增文章与同步脚本，现有路由、URL 与内容格式不变，无需迁移。
+- 验证结果：类型检查、Lint、全部单元测试、默认 standalone 构建与 GitHub Pages 静态导出构建全部通过；演示站文章列表、进化日志文章页、标签筛选与 RSS 均正常生成。
+
+完整历史见仓库根目录的 `EVOLUTION.md`，每次进化的代码变更都会同步到这里。

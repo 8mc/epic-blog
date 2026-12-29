@@ -45,8 +45,11 @@ describe("content posts", () => {
   });
 
   it("resolves adjacent posts in chronological reading order", () => {
+    const posts = getAllPosts();
+    const index = posts.findIndex((post) => post.slug === "designing-for-reading");
     const { previous, next } = getAdjacentPosts("designing-for-reading");
-    expect(previous?.slug).toBe("hello-epic-blog");
+    expect(previous?.slug).toBe(posts[index - 1]?.slug);
+    expect(next?.slug).toBe(posts[index + 1]?.slug);
     expect(next?.slug).toBe("building-with-nextjs");
   });
 });

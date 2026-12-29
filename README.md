@@ -75,15 +75,22 @@ cover: "/covers/orbit.svg"
 
 ## 常用命令
 
-| 命令                     | 说明                              |
-| ------------------------ | --------------------------------- |
-| `npm run dev`            | 启动开发服务器                    |
-| `npm run build`          | 生产构建（Node.js standalone）    |
-| `npm run start`          | 启动生产服务器                    |
-| `npm run build:static`   | 静态导出到 `out/`（GitHub Pages） |
-| `npm run check`          | 类型检查、Lint、测试与默认构建    |
-| `npm run check:static`   | 类型检查、Lint、测试与静态构建    |
-| `npm run post -- <slug>` | 创建新文章                        |
+| 命令                     | 说明                               |
+| ------------------------ | ---------------------------------- |
+| `npm run dev`            | 启动开发服务器                     |
+| `npm run build`          | 生产构建（Node.js standalone）     |
+| `npm run start`          | 启动生产服务器                     |
+| `npm run build:static`   | 静态导出到 `out/`（GitHub Pages）  |
+| `npm run check`          | 类型检查、Lint、测试与默认构建     |
+| `npm run check:static`   | 类型检查、Lint、测试与静态构建     |
+| `npm run post -- <slug>` | 创建新文章                         |
+| `npm run log:evolution`  | 将 `EVOLUTION.md` 同步为演示站文章 |
+
+## 自动进化与日志同步
+
+项目配置了每天凌晨 02:30 的自动进化任务：每次完成一项改进后，会在 `EVOLUTION.md` 追加记录，并运行 `npm run log:evolution` 将每条记录同步生成 `content/posts/evolution-*.mdx` 文章。因此演示博客的文章列表、标签筛选与 RSS 会持续呈现项目的真实演进轨迹。
+
+该同步是幂等的：已存在的文章会在记录更新时被覆盖，过期产物会自动清理；`lib/evolution-sync.test.ts` 会校验每条进化记录都有对应的演示站文章。
 
 ## 部署
 
