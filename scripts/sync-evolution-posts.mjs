@@ -1,25 +1,23 @@
-import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
 const root = process.cwd();
 const evolutionPath = path.join(root, "EVOLUTION.md");
 const postsDirectory = path.join(root, "content", "posts");
-const GENERATED_POST_PATTERN = /^evolution-\d{4}-\d{2}-\d{2}-(?:\d{4}-)?[0-9a-f]{8}\.mdx$/;
+const GENERATED_POST_PATTERN =
+  /^evolution-\d{4}-\d{2}-\d{2}-(?:\d{2}|(?:\d{4}-)?[0-9a-f]{8})\.mdx$/;
 
-function parseEntry(section) {
+function parseEntry(section, dayIndex) {
   const [headingLine, ...rest] = section.trimEnd().split("\n");
   const body = rest.join("\n").trim();
   const rawTitle = headingLine.trim();
-  const dateMatch = rawTitle.match(/(\d{4}-\d{2}-\d{2})/);
-  const date = dateMatch ? dateMatch[1] : new Date().toISOString().slice(0, 10);
-  const timeMatch = rawTitle.match(/\b(\d{1,2}):(\d{2})\b/);
-  const time = timeMatch ? `${timeMatch[1].padStart(2, "0")}${timeMatch[2]}` : "0000";
-  const cleanTitle =
+  const date = rawTitle.match(/(\d{4}-\d{2}-\d{2})/)?.[1] ?? new Date().toISOString().slice(0, 10);
+  const sequence = String(dayIndex).padStart(2, "0");
+  const withoutDate =
     rawTitle
       .replace(/^\d{4}-\d{2}-\d{2}(?:\s+\d{1,2}:\d{2}(?:\s+[A-Z]+)?)?\s*[·•:：\-–—]\s*/, "")
       .trim() || rawTitle;
-  const hash = crypto.createHash("sha256").update(rawTitle).digest("hex").slice(0, 8);
+  const topic = withoutDate.replace(/^进化日志\s*[·:：\-–—]\s*/, "").trim() || withoutDate;
 
   const firstBullet = body.split("\n").find((line) => /^-\s+\S/.test(line));
   const plainSummary = (firstBullet ?? body)
@@ -33,10 +31,10 @@ function parseEntry(section) {
 
   return {
     rawTitle,
-    title: `进化日志：${cleanTitle}`,
+    title: `进化日志 ${date} #${sequence}：${topic}`,
     summary: summary || "记录 Epic Blog 的一次自动进化。",
     date,
-    slug: `evolution-${date}-${time}-${hash}`,
+    slug: `evolution-${date}-${sequence}`,
     body,
   };
 }
@@ -75,10 +73,17 @@ function main() {
   fs.mkdirSync(postsDirectory, { recursive: true });
 
   const source = fs.readFileSync(evolutionPath, "utf8");
+  const dayCounters = new Map();
   const entries = source
     .split(/^## /m)
     .slice(1)
-    .map(parseEntry)
+    .map((section) => {
+      const date =
+        section.match(/(\d{4}-\d{2}-\d{2})/)?.[1] ?? new Date().toISOString().slice(0, 10);
+      const dayIndex = (dayCounters.get(date) ?? 0) + 1;
+      dayCounters.set(date, dayIndex);
+      return parseEntry(section, dayIndex);
+    })
     .filter((entry) => entry.body.length > 0);
 
   const expectedFiles = new Set(entries.map((entry) => `${entry.slug}.mdx`));

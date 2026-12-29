@@ -1,6 +1,8 @@
 # 进化记录
 
-## 2026-12-29 · v0.1.0
+> 条目标题统一为 `YYYY-MM-DD [HH:MM CST] · <主题>`；`npm run log:evolution` 按日期与当日顺序生成 `evolution-YYYY-MM-DD-NN.mdx` 文章，标题为 `进化日志 YYYY-MM-DD #NN：<主题>`。
+
+## 2026-12-29 · 初始化博客架构（v0.1.0）
 
 - 初始化 Next.js 16 + TypeScript + MDX 博客架构。
 - 实现首页、文章归档、标签筛选、模糊搜索与命令式搜索。
@@ -29,7 +31,7 @@
 - 兼容性：无破坏性变更，现有 URL、构建模式与文章格式保持不变，无需迁移。
 - 验证结果：`npm run typecheck`、`npm run lint`、`npm run test`（5 个测试文件 / 22 项测试）、`npm run build`、`npm run check:static` 全部通过；静态产物中确认包含跳转链接与 `.nojekyll`。
 
-## 2026-12-29 · v0.3.0
+## 2026-12-29 · 项目官网与演示站分离（v0.3.0）
 
 - 站点结构升级：GitHub Pages 根路径改为项目官网，演示博客整体迁移到 `/demo`，官网提供多入口进入在线演示。
 - 新增项目官网：Hero 与真实文章数据驱动的浏览器预览、数据指标、六大特性、在线演示入口、设计取舍、工作流程、快速开始（终端与 MDX 示例）、路线图与底部 CTA。
@@ -40,14 +42,15 @@
 - 验证：类型检查、Lint、25 项测试、默认 standalone 构建与静态导出构建全部通过；Node 模式与模拟 `/epic-blog/` 子路径下官网、演示博客、文章页、RSS 与 Sitemap 均返回 200。
 - 视觉检查：完成官网桌面长图、移动端 390px（无横向溢出）、暗色模式与演示博客页面的截图检查。
 
-## 2026-12-29 18:56 CST · 进化日志自动同步到演示站文章列表
+## 2026-12-29 18:56 CST · 自动同步与命名规范
 
-- 改进点：让每天自动进化的内容直接出现在演示博客的文章列表中，形成可阅读、可搜索、可订阅的项目演进时间线。
+- 改进点：让每天自动进化的内容直接出现在演示博客的文章列表中，形成可阅读、可搜索、可订阅的项目演进时间线，并用统一、可读的命名规则组织历史记录。
 - 变更内容：
-  - 新增 `scripts/sync-evolution-posts.mjs` 与 `npm run log:evolution`：从 `EVOLUTION.md` 幂等解析每条进化记录，自动生成或更新 `content/posts/evolution-*.mdx`，补齐 frontmatter、摘要、「进化日志」标签与原文内容，并清理过期产物。
-  - 新增 `lib/evolution-sync.test.ts`：确保 `EVOLUTION.md` 的每条进化记录都在演示站有对应文章，防止自动进化漏发。
-  - `lib/posts.ts`：文章排序增加 featured 优先与 slug 次级键，避免同日多篇进化日志造成构建结果不确定。
+  - 新增 `scripts/sync-evolution-posts.mjs` 与 `npm run log:evolution`：从 `EVOLUTION.md` 幂等解析每条进化记录，自动生成或更新演示站文章，补齐 frontmatter、摘要、「进化日志」标签与原文内容，并清理过期产物。
+  - 统一命名规范：文件名 `evolution-YYYY-MM-DD-NN.mdx`（NN 为当日第几条），文章标题 `进化日志 YYYY-MM-DD #NN：<主题>`，EVOLUTION.md 条目标题 `YYYY-MM-DD [HH:MM CST] · <主题>`；移除原先带哈希的 slug。
+  - 新增 `lib/evolution-sync.test.ts`：确保 `EVOLUTION.md` 的每条进化记录都在演示站有对应文章，防止自动进化漏发，并校验命名规范。
+  - `lib/posts.ts`：文章排序增加 featured 优先与 slug 次级键，使同日进化日志按序号倒序展示，构建结果确定。
   - 更新每天凌晨 02:30 的自动化流程：追加 `EVOLUTION.md` 后立即执行 `npm run log:evolution`，再运行双模式质量检查并同步 `main`、`preview` 与 GitHub Pages。
-  - 一次性补齐此前全部进化记录对应的演示站文章。
-- 兼容性：仅新增文章与同步脚本，现有路由、URL 与内容格式不变，无需迁移。
+  - 一次性补齐并规范化此前全部进化记录对应的演示站文章。
+- 兼容性：仅进化日志文章的 URL 由带哈希命名迁移为日期序号命名，旧文件由脚本自动清理，RSS 与 Sitemap 同步更新；其余路由、构建模式与文章格式不变。
 - 验证结果：类型检查、Lint、全部单元测试、默认 standalone 构建与 GitHub Pages 静态导出构建全部通过；演示站文章列表、进化日志文章页、标签筛选与 RSS 均正常生成。

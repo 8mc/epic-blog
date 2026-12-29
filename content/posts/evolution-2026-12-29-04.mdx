@@ -1,0 +1,23 @@
+---
+title: "进化日志 2026-12-29 #04：自动同步与命名规范"
+summary: "改进点：让每天自动进化的内容直接出现在演示博客的文章列表中，形成可阅读、可搜索、可订阅的项目演进时间线，并用统一、可读的命名规则组织历史记录。"
+date: "2026-12-29"
+tags: ["进化日志", "项目进展"]
+featured: false
+---
+> 本文由自动进化流程从 `EVOLUTION.md` 同步生成，记录 Epic Blog 的一次真实演进。
+
+## 2026-12-29 18:56 CST · 自动同步与命名规范
+
+- 改进点：让每天自动进化的内容直接出现在演示博客的文章列表中，形成可阅读、可搜索、可订阅的项目演进时间线，并用统一、可读的命名规则组织历史记录。
+- 变更内容：
+  - 新增 `scripts/sync-evolution-posts.mjs` 与 `npm run log:evolution`：从 `EVOLUTION.md` 幂等解析每条进化记录，自动生成或更新演示站文章，补齐 frontmatter、摘要、「进化日志」标签与原文内容，并清理过期产物。
+  - 统一命名规范：文件名 `evolution-YYYY-MM-DD-NN.mdx`（NN 为当日第几条），文章标题 `进化日志 YYYY-MM-DD #NN：<主题>`，EVOLUTION.md 条目标题 `YYYY-MM-DD [HH:MM CST] · <主题>`；移除原先带哈希的 slug。
+  - 新增 `lib/evolution-sync.test.ts`：确保 `EVOLUTION.md` 的每条进化记录都在演示站有对应文章，防止自动进化漏发，并校验命名规范。
+  - `lib/posts.ts`：文章排序增加 featured 优先与 slug 次级键，使同日进化日志按序号倒序展示，构建结果确定。
+  - 更新每天凌晨 02:30 的自动化流程：追加 `EVOLUTION.md` 后立即执行 `npm run log:evolution`，再运行双模式质量检查并同步 `main`、`preview` 与 GitHub Pages。
+  - 一次性补齐并规范化此前全部进化记录对应的演示站文章。
+- 兼容性：仅进化日志文章的 URL 由带哈希命名迁移为日期序号命名，旧文件由脚本自动清理，RSS 与 Sitemap 同步更新；其余路由、构建模式与文章格式不变。
+- 验证结果：类型检查、Lint、全部单元测试、默认 standalone 构建与 GitHub Pages 静态导出构建全部通过；演示站文章列表、进化日志文章页、标签筛选与 RSS 均正常生成。
+
+完整历史见仓库根目录的 `EVOLUTION.md`，每次进化的代码变更都会同步到这里。

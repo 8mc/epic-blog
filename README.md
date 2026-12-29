@@ -90,7 +90,9 @@ cover: "/covers/orbit.svg"
 
 项目配置了每天凌晨 02:30 的自动进化任务：每次完成一项改进后，会在 `EVOLUTION.md` 追加记录，并运行 `npm run log:evolution` 将每条记录同步生成 `content/posts/evolution-*.mdx` 文章。因此演示博客的文章列表、标签筛选与 RSS 会持续呈现项目的真实演进轨迹。
 
-该同步是幂等的：已存在的文章会在记录更新时被覆盖，过期产物会自动清理；`lib/evolution-sync.test.ts` 会校验每条进化记录都有对应的演示站文章。
+命名规范：`EVOLUTION.md` 条目标题为 `YYYY-MM-DD [HH:MM CST] · <主题>`；生成的文章文件名为 `evolution-YYYY-MM-DD-NN.mdx`（NN 为当日第几条），文章标题为 `进化日志 YYYY-MM-DD #NN：<主题>`。
+
+该同步是幂等的：已存在的文章会在记录更新时被覆盖，过期或非规范命名的产物会自动清理；`lib/evolution-sync.test.ts` 会校验每条进化记录都有对应的演示站文章且命名规范一致。
 
 ## 部署
 

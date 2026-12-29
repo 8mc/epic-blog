@@ -1,6 +1,6 @@
 {
   "name": "epic-blog",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "private": true,
   "description": "A modern, extensible MDX blog built with Next.js.",
   "scripts": {
