@@ -16,7 +16,7 @@ const columns = [
     links: [
       { label: "博客首页", href: demoRoutes.home },
       { label: "全部文章", href: demoRoutes.posts },
-      { label: "关于作者", href: demoRoutes.about },
+      { label: "关于博客", href: demoRoutes.about },
     ],
   },
 ];

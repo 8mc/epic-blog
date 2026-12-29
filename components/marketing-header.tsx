@@ -2,6 +2,7 @@ import { ArrowRight, GitBranch } from "lucide-react";
 import Link from "next/link";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { demoRoutes, siteConfig } from "@/lib/site";
+import { version } from "@/package.json";
 
 const anchors = [
   { href: "#features", label: "特性" },
@@ -29,7 +30,7 @@ export function MarketingHeader() {
               {siteConfig.name}
             </span>
             <span className="hidden rounded-full border border-border px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground sm:inline">
-              v0.3
+              v{version}
             </span>
           </span>
         </Link>

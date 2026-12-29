@@ -5,7 +5,7 @@ import { demoRoutes, siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "关于",
-  description: "关于 Epic Blog 演示博客与作者 8mc。",
+  description: "关于 Epic Blog 演示博客的定位、技术栈与设计理念。",
   alternates: { canonical: demoRoutes.about },
 };
 

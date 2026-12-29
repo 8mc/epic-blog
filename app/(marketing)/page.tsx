@@ -46,7 +46,7 @@ const stats = [
   { value: "0", label: "数据库依赖", note: "内容即文件，无需后端服务" },
   { value: "2", label: "部署模式", note: "Node / Docker 与 GitHub Pages" },
   { value: "100%", label: "静态可导出", note: "任意 CDN 与静态托管可用" },
-  { value: "5", label: "道质量门禁", note: "类型 · Lint · 测试 · 构建 · 审计" },
+  { value: "5", label: "质量门禁", note: "类型 · Lint · 测试 · 构建 · 审计" },
 ];
 
 const features = [
@@ -142,7 +142,7 @@ const deployModes = [
 ];
 
 const roadmap = [
-  "Git 支持的在线编辑器与草稿工作流",
+  "Git 支持的可视化编辑器与草稿工作流",
   "评论系统与 Webmention",
   "多语言内容与系列文章",
   "全文搜索索引与阅读数据",
@@ -503,7 +503,7 @@ export default function LandingPage() {
             <div className="overflow-hidden rounded-2xl border border-border bg-card">
               <div className="flex items-center justify-between border-b border-border bg-muted/60 px-4 py-3">
                 <span className="font-mono text-[11px] text-muted-foreground">
-                  content/posts/hello-world.mdx
+                  content/posts/my-first-post.mdx
                 </span>
                 <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] text-muted-foreground">
                   MDX
