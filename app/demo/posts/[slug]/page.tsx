@@ -10,7 +10,7 @@ import { ShareButton } from "@/components/share-button";
 import { TableOfContents } from "@/components/table-of-contents";
 import { getMDXComponents } from "@/mdx-components";
 import { getAllPosts, getAdjacentPosts, getPostBySlug } from "@/lib/posts";
-import { absoluteUrl, siteConfig } from "@/lib/site";
+import { absoluteUrl, assetPath, demoRoutes, siteConfig } from "@/lib/site";
 import { extractHeadings } from "@/lib/toc";
 import { formatDate } from "@/lib/utils";
 import remarkGfm from "remark-gfm";
@@ -32,12 +32,12 @@ export async function generateMetadata({ params }: PostPageProps): Promise<Metad
   return {
     title: post.title,
     description: post.summary,
-    alternates: { canonical: `/posts/${post.slug}` },
+    alternates: { canonical: demoRoutes.post(post.slug) },
     openGraph: {
       type: "article",
       title: post.title,
       description: post.summary,
-      url: `/posts/${post.slug}`,
+      url: demoRoutes.post(post.slug),
       publishedTime: post.date,
       modifiedTime: post.updated ?? post.date,
       authors: [siteConfig.author.name],
@@ -69,8 +69,8 @@ export default async function PostPage({ params }: PostPageProps) {
     dateModified: post.updated ?? post.date,
     image: post.cover ? absoluteUrl(post.cover) : undefined,
     author: { "@type": "Person", name: siteConfig.author.name, url: siteConfig.author.url },
-    publisher: { "@type": "Organization", name: siteConfig.name },
-    mainEntityOfPage: `${siteConfig.url}/posts/${post.slug}`,
+    publisher: { "@type": "Organization", name: siteConfig.demo.name },
+    mainEntityOfPage: `${siteConfig.url}${demoRoutes.post(post.slug)}`,
     keywords: post.tags.join(", "),
   };
 
@@ -86,7 +86,7 @@ export default async function PostPage({ params }: PostPageProps) {
           {post.tags.map((tag) => (
             <Link
               key={tag}
-              href={`/posts?tag=${encodeURIComponent(tag)}`}
+              href={demoRoutes.tag(tag)}
               className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground hover:bg-accent"
             >
               {tag}
@@ -114,7 +114,7 @@ export default async function PostPage({ params }: PostPageProps) {
       {post.cover && (
         <div className="relative mx-auto mb-12 aspect-[16/9] max-w-5xl overflow-hidden rounded-2xl border border-border">
           <Image
-            src={post.cover}
+            src={assetPath(post.cover)}
             alt=""
             fill
             priority

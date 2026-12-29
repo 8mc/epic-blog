@@ -90,7 +90,7 @@ describe("CommandMenu", () => {
 
     fireEvent.keyDown(input, { key: "ArrowDown" });
     fireEvent.keyDown(input, { key: "Enter" });
-    expect(push).toHaveBeenCalledWith("/posts/reading");
+    expect(push).toHaveBeenCalledWith("/demo/posts/reading");
   });
 
   it("closes on Escape even when focus is outside the input", () => {

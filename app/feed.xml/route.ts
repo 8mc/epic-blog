@@ -1,5 +1,5 @@
 import { getAllPosts } from "@/lib/posts";
-import { siteConfig } from "@/lib/site";
+import { demoRoutes, siteConfig } from "@/lib/site";
 
 export const dynamic = "force-static";
 
@@ -18,8 +18,8 @@ export function GET() {
     .map(
       (post) => `    <item>
       <title>${escapeXml(post.title)}</title>
-      <link>${siteConfig.url}/posts/${post.slug}</link>
-      <guid isPermaLink="true">${siteConfig.url}/posts/${post.slug}</guid>
+      <link>${siteConfig.url}${demoRoutes.post(post.slug)}</link>
+      <guid isPermaLink="true">${siteConfig.url}${demoRoutes.post(post.slug)}</guid>
       <description>${escapeXml(post.summary)}</description>
       <pubDate>${new Date(`${post.date}T00:00:00+08:00`).toUTCString()}</pubDate>
       ${post.tags.map((tag) => `<category>${escapeXml(tag)}</category>`).join("\n      ")}
@@ -30,9 +30,9 @@ export function GET() {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>${escapeXml(siteConfig.name)}</title>
-    <link>${siteConfig.url}</link>
-    <description>${escapeXml(siteConfig.description)}</description>
+    <title>${escapeXml(siteConfig.demo.name)}</title>
+    <link>${siteConfig.url}${demoRoutes.home}</link>
+    <description>${escapeXml(siteConfig.demo.description)}</description>
     <language>zh-CN</language>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
     <atom:link href="${siteConfig.url}/feed.xml" rel="self" type="application/rss+xml" />

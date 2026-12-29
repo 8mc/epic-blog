@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import type { Post } from "@/lib/posts";
+import { demoRoutes } from "@/lib/site";
 
 export function PostNavigation({ previous, next }: { previous?: Post; next?: Post }) {
   if (!previous && !next) return null;
@@ -12,7 +13,7 @@ export function PostNavigation({ previous, next }: { previous?: Post; next?: Pos
     >
       {previous ? (
         <Link
-          href={`/posts/${previous.slug}`}
+          href={demoRoutes.post(previous.slug)}
           className="group rounded-xl border border-border p-5 hover:bg-muted"
         >
           <span className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -25,7 +26,7 @@ export function PostNavigation({ previous, next }: { previous?: Post; next?: Pos
       )}
       {next && (
         <Link
-          href={`/posts/${next.slug}`}
+          href={demoRoutes.post(next.slug)}
           className="group rounded-xl border border-border p-5 text-right hover:bg-muted sm:col-start-2"
         >
           <span className="flex items-center justify-end gap-2 text-xs text-muted-foreground">

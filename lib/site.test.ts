@@ -45,10 +45,44 @@ describe("site URLs", () => {
     const { absoluteUrl } = await loadSite();
     expect(absoluteUrl("/feed.xml")).toBe("https://example.com/epic-blog/feed.xml");
   });
+});
+
+describe("content asset paths", () => {
+  it("leaves assets untouched in server mode", async () => {
+    process.env.STATIC_EXPORT = "0";
+    const { assetPath } = await loadSite();
+    expect(assetPath("/covers/orbit.svg")).toBe("/covers/orbit.svg");
+    expect(assetPath("https://example.com/cover.png")).toBe("https://example.com/cover.png");
+  });
+
+  it("prefixes root-relative assets with the base path in static export mode", async () => {
+    process.env.STATIC_EXPORT = "1";
+    process.env.NEXT_PUBLIC_BASE_PATH = "/epic-blog";
+    const { assetPath } = await loadSite();
+    expect(assetPath("/covers/orbit.svg")).toBe("/epic-blog/covers/orbit.svg");
+    expect(assetPath("https://example.com/cover.png")).toBe("https://example.com/cover.png");
+  });
+});
+
+describe("demo blog routes", () => {
+  it("keeps every demo route under /demo", async () => {
+    process.env.STATIC_EXPORT = "0";
+    const { demoRoutes } = await loadSite();
+    expect(demoRoutes.home).toBe("/demo");
+    expect(demoRoutes.posts).toBe("/demo/posts");
+    expect(demoRoutes.about).toBe("/demo/about");
+    expect(demoRoutes.post("hello-epic-blog")).toBe("/demo/posts/hello-epic-blog");
+    expect(demoRoutes.tag("设计")).toBe("/demo/posts?tag=%E8%AE%BE%E8%AE%A1");
+  });
 
   it("keeps navigation and author configuration stable", async () => {
+    process.env.STATIC_EXPORT = "0";
     const { siteConfig } = await loadSite();
-    expect(siteConfig.navigation.map((item) => item.href)).toEqual(["/", "/posts", "/about"]);
+    expect(siteConfig.navigation.map((item) => item.href)).toEqual([
+      "/demo",
+      "/demo/posts",
+      "/demo/about",
+    ]);
     expect(siteConfig.author.url).toBe("https://github.com/8mc");
   });
 });

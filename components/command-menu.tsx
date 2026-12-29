@@ -4,6 +4,7 @@ import Fuse from "fuse.js";
 import { ArrowUpRight, FileText, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { demoRoutes } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 export type SearchPost = {
@@ -53,7 +54,7 @@ export function CommandMenu({ onClose, posts }: CommandMenuProps) {
   const goToPost = useCallback(
     (slug: string) => {
       onClose();
-      router.push(`/posts/${slug}`);
+      router.push(demoRoutes.post(slug));
     },
     [onClose, router],
   );

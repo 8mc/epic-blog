@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { CommandMenu, type SearchPost } from "@/components/command-menu";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
-import { siteConfig } from "@/lib/site";
+import { demoRoutes, siteConfig } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 export function SiteHeader({ posts }: { posts: SearchPost[] }) {
@@ -31,9 +31,9 @@ export function SiteHeader({ posts }: { posts: SearchPost[] }) {
       <header className="sticky top-0 z-50 border-b border-border/70 bg-background/85 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
           <Link
-            href="/"
+            href={demoRoutes.home}
             className="group flex items-center gap-3"
-            aria-label={`${siteConfig.name} 首页`}
+            aria-label={`${siteConfig.demo.name} 首页`}
           >
             <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm transition-transform group-hover:-rotate-6">
               <span className="text-lg font-bold">E</span>
@@ -45,7 +45,11 @@ export function SiteHeader({ posts }: { posts: SearchPost[] }) {
 
           <nav className="hidden items-center gap-1 md:flex" aria-label="主导航">
             {siteConfig.navigation.map((item) => {
-              const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+              const normalized = pathname.replace(/\/+$/, "") || "/";
+              const active =
+                item.href === demoRoutes.home
+                  ? normalized === demoRoutes.home
+                  : normalized.startsWith(item.href);
               return (
                 <Link
                   key={item.href}

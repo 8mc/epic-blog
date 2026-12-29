@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { siteConfig } from "@/lib/site";
+import { demoRoutes, siteConfig } from "@/lib/site";
 
 export const dynamic = "force-static";
 
@@ -17,5 +17,15 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#315c46",
     lang: "zh-CN",
     icons: [{ src: `${basePath}/icon.svg`, sizes: "any", type: "image/svg+xml" }],
+    shortcuts: [
+      {
+        name: "在线演示",
+        url: `${basePath}${demoRoutes.home}`,
+      },
+      {
+        name: "全部文章",
+        url: `${basePath}${demoRoutes.posts}`,
+      },
+    ],
   };
 }

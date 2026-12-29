@@ -2,6 +2,7 @@ import { ArrowUpRight, Clock } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Post } from "@/lib/posts";
+import { assetPath, demoRoutes } from "@/lib/site";
 import { cn, formatDate } from "@/lib/utils";
 
 type PostCardProps = {
@@ -21,7 +22,7 @@ export function PostCard({ post, featured = false, className }: PostCardProps) {
     >
       {post.cover && (
         <Link
-          href={`/posts/${post.slug}`}
+          href={demoRoutes.post(post.slug)}
           className={cn(
             "relative block overflow-hidden",
             featured ? "aspect-[16/10] md:aspect-auto md:h-full" : "aspect-[16/9]",
@@ -30,7 +31,7 @@ export function PostCard({ post, featured = false, className }: PostCardProps) {
           aria-hidden="true"
         >
           <Image
-            src={post.cover}
+            src={assetPath(post.cover)}
             alt=""
             fill
             sizes={featured ? "(max-width: 768px) 100vw, 50vw" : "(max-width: 768px) 100vw, 33vw"}
@@ -43,7 +44,7 @@ export function PostCard({ post, featured = false, className }: PostCardProps) {
           {post.tags.slice(0, featured ? 3 : 2).map((tag) => (
             <Link
               key={tag}
-              href={`/posts?tag=${encodeURIComponent(tag)}`}
+              href={demoRoutes.tag(tag)}
               className="rounded-full bg-secondary px-2.5 py-1 text-[11px] font-medium text-secondary-foreground transition-colors hover:bg-accent"
             >
               {tag}
@@ -57,7 +58,7 @@ export function PostCard({ post, featured = false, className }: PostCardProps) {
           )}
         >
           <Link
-            href={`/posts/${post.slug}`}
+            href={demoRoutes.post(post.slug)}
             className="decoration-primary/40 underline-offset-4 hover:underline"
           >
             {post.title}
@@ -71,7 +72,7 @@ export function PostCard({ post, featured = false, className }: PostCardProps) {
           </span>
         </div>
         <Link
-          href={`/posts/${post.slug}`}
+          href={demoRoutes.post(post.slug)}
           className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-primary"
           aria-label={`阅读 ${post.title}`}
         >

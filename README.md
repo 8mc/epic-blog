@@ -1,14 +1,25 @@
 # Epic Blog
 
-一个为长期写作而生的现代博客系统，基于 Next.js App Router、TypeScript、MDX 与 Tailwind CSS 构建。
+一个为长期写作而生的现代博客系统，基于 Next.js App Router、TypeScript、MDX 与 Tailwind CSS 构建，支持 Node.js / Docker 与 GitHub Pages 双模式部署。
+
+同一套代码同时提供两个站点：
+
+| 站点     | 路径    | 说明                                                            |
+| -------- | ------- | --------------------------------------------------------------- |
+| 项目官网 | `/`     | 介绍项目特性、设计取舍、部署方式与路线图                        |
+| 演示博客 | `/demo` | 由仓库内 MDX 文章驱动的完整博客，官网的「在线演示」入口指向这里 |
+
+- 项目官网：<https://8mc.github.io/epic-blog/>
+- 演示博客：<https://8mc.github.io/epic-blog/demo/>
+- 源码仓库：<https://github.com/8mc/epic-blog>
 
 ## 特性
 
 - MDX 内容工作流，支持 frontmatter、GFM、代码高亮与自定义组件
-- 首页精选、文章归档、标签筛选与模糊搜索
-- `Ctrl/Cmd + K` 命令式搜索（支持键盘导航、焦点管理与 ARIA 语义）
+- 精选文章、文章归档、标签筛选与模糊搜索（`Ctrl/Cmd + K`，支持键盘导航、焦点管理与 ARIA 语义）
 - 跳转正文链接、深浅色主题、阅读进度、文章目录与相邻文章导航
 - 完整的 SEO：Metadata、Open Graph、JSON-LD、Sitemap、Robots、RSS
+- 项目官网与演示博客共用一套设计令牌，演示页顶部带有返回官网的提示条
 - TypeScript、ESLint、Prettier、Vitest 质量门禁
 - Docker 多阶段构建与 GitHub Actions 持续集成
 
@@ -22,7 +33,22 @@ cp .env.example .env.local
 npm run dev
 ```
 
-打开 <http://localhost:3000>。
+- 项目官网：<http://localhost:3000>
+- 演示博客：<http://localhost:3000/demo>
+
+## 路由结构
+
+| 路由                                                   | 页面                           |
+| ------------------------------------------------------ | ------------------------------ |
+| `/`                                                    | 项目官网首页                   |
+| `/demo`                                                | 演示博客首页                   |
+| `/demo/posts`                                          | 全部文章，支持搜索与标签筛选   |
+| `/demo/posts/[slug]`                                   | 文章详情                       |
+| `/demo/about`                                          | 关于演示博客                   |
+| `/feed.xml`                                            | RSS 订阅（内容为演示博客文章） |
+| `/sitemap.xml`、`/robots.txt`、`/manifest.webmanifest` | 站点级元数据                   |
+
+所有演示博客路由统一由 `lib/site.ts` 中的 `demoRoutes` 构造，站内图片路径通过 `assetPath()` 在静态导出时补齐 `basePath`。
 
 ## 写作
 
@@ -49,13 +75,15 @@ cover: "/covers/orbit.svg"
 
 ## 常用命令
 
-| 命令                     | 说明                       |
-| ------------------------ | -------------------------- |
-| `npm run dev`            | 启动开发服务器             |
-| `npm run build`          | 生产构建                   |
-| `npm run start`          | 启动生产服务器             |
-| `npm run check`          | 类型检查、Lint、测试与构建 |
-| `npm run post -- <slug>` | 创建新文章                 |
+| 命令                     | 说明                              |
+| ------------------------ | --------------------------------- |
+| `npm run dev`            | 启动开发服务器                    |
+| `npm run build`          | 生产构建（Node.js standalone）    |
+| `npm run start`          | 启动生产服务器                    |
+| `npm run build:static`   | 静态导出到 `out/`（GitHub Pages） |
+| `npm run check`          | 类型检查、Lint、测试与默认构建    |
+| `npm run check:static`   | 类型检查、Lint、测试与静态构建    |
+| `npm run post -- <slug>` | 创建新文章                        |
 
 ## 部署
 
@@ -88,25 +116,35 @@ npm run check:static
 
 - 设置 `output: "export"` 并生成 `out/`
 - 使用 `/epic-blog` 作为 base path
-- 关闭 Next.js 图片优化
+- 关闭 Next.js 图片优化，并为内容图片补齐 base path
 - 将 RSS 等路由处理程序生成为静态文件
 - 写入 `.nojekyll`
 
-线上地址：<https://8mc.github.io/epic-blog/>
+部署后官网位于 `/epic-blog/`，演示博客位于 `/epic-blog/demo/`。
 
 ### 静态环境变量
 
-部署前设置 `NEXT_PUBLIC_SITE_URL` 为正式域名，以保证 canonical、RSS、Sitemap 与 Open Graph 使用正确地址。GitHub Pages 工作流已预设为 `https://8mc.github.io/epic-blog`。
+| 变量                           | 默认值                           | 说明                                                     |
+| ------------------------------ | -------------------------------- | -------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`         | `http://localhost:3000`          | 站点根地址，影响 canonical、RSS、Sitemap 与 Open Graph   |
+| `NEXT_PUBLIC_SITE_NAME`        | `Epic Blog`                      | 站点名称                                                 |
+| `NEXT_PUBLIC_BLOG_DESCRIPTION` | 关于技术、设计与创造的独立博客。 | 演示博客描述（兼容旧的 `NEXT_PUBLIC_SITE_DESCRIPTION`）  |
+| `NEXT_PUBLIC_BASE_PATH`        | 空                               | 静态部署时的子路径，GitHub Pages 工作流使用 `/epic-blog` |
+
+GitHub Pages 工作流已预设 `NEXT_PUBLIC_SITE_URL=https://8mc.github.io/epic-blog`。
 
 ## 目录结构
 
 ```text
-app/             路由、页面、RSS、Sitemap 与全局样式
-components/      UI、搜索、主题、目录与文章组件
-content/posts/   MDX 文章
-lib/             内容模型、站点配置与工具函数
-public/          静态资源
-scripts/         内容创建工具
+app/
+  (marketing)/    项目官网（路由组，不影响 URL）
+  demo/           演示博客（首页、文章、关于）
+  feed.xml/       RSS 路由
+components/       官网组件、博客 UI、搜索、主题与文章组件
+content/posts/    MDX 文章
+lib/              内容模型、站点配置、路由工具与工具函数
+public/           静态资源
+scripts/          内容创建与构建辅助脚本
 ```
 
 ## 路线图

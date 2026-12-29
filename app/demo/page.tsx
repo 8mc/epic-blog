@@ -1,9 +1,14 @@
+import type { Metadata } from "next";
 import { ArrowRight, Feather, Gauge, Layers, Rss, Sparkles } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { PostCard } from "@/components/post-card";
 import { getAllPosts, getAllTags, getFeaturedPost } from "@/lib/posts";
-import { siteConfig } from "@/lib/site";
+import { assetPath, demoRoutes, siteConfig } from "@/lib/site";
+
+export const metadata: Metadata = {
+  alternates: { canonical: demoRoutes.home },
+};
 
 export default function HomePage() {
   const featured = getFeaturedPost();
@@ -25,11 +30,11 @@ export default function HomePage() {
             <span className="text-primary">想法。</span>
           </h1>
           <p className="mt-6 max-w-2xl text-base leading-8 text-muted-foreground sm:text-lg">
-            {siteConfig.description} 这里记录工程、设计与创造，也记录那些值得反复思考的问题。
+            {siteConfig.demo.description} 这里记录工程、设计与创造，也记录那些值得反复思考的问题。
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
-              href="/posts"
+              href={demoRoutes.posts}
               className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground transition-transform hover:-translate-y-0.5"
             >
               开始阅读 <ArrowRight className="h-4 w-4" />
@@ -86,7 +91,7 @@ export default function HomePage() {
         <div className="mb-7 flex items-end justify-between gap-4">
           <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">最新文章</h2>
           <Link
-            href="/posts"
+            href={demoRoutes.posts}
             className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
           >
             查看全部 <ArrowRight className="h-4 w-4" />
@@ -117,7 +122,7 @@ export default function HomePage() {
                 return (
                   <Link
                     key={tag}
-                    href={`/posts?tag=${encodeURIComponent(tag)}`}
+                    href={demoRoutes.tag(tag)}
                     className="group inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm transition-colors hover:border-primary hover:bg-accent"
                   >
                     {tag}
@@ -138,7 +143,7 @@ export default function HomePage() {
           aria-hidden="true"
         >
           <Image
-            src={featured.cover}
+            src={assetPath(featured.cover)}
             alt=""
             width={1200}
             height={360}

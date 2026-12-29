@@ -28,3 +28,14 @@
   - `README.md`、`EVOLUTION.md`：同步无障碍特性说明与本次记录。
 - 兼容性：无破坏性变更，现有 URL、构建模式与文章格式保持不变，无需迁移。
 - 验证结果：`npm run typecheck`、`npm run lint`、`npm run test`（5 个测试文件 / 22 项测试）、`npm run build`、`npm run check:static` 全部通过；静态产物中确认包含跳转链接与 `.nojekyll`。
+
+## 2026-12-29 · v0.3.0
+
+- 站点结构升级：GitHub Pages 根路径改为项目官网，演示博客整体迁移到 `/demo`，官网提供多入口进入在线演示。
+- 新增项目官网：Hero 与真实文章数据驱动的浏览器预览、数据指标、六大特性、在线演示入口、设计取舍、工作流程、快速开始（终端与 MDX 示例）、路线图与底部 CTA。
+- 新增官网组件：`MarketingHeader`、`MarketingFooter`、`DemoPreview`；演示博客新增 `DemoBanner`，可一键返回官网或查看源码。
+- 路由收口：`lib/site.ts` 新增 `demoRoutes` 与 `assetPath()`，统一构造演示站链接并修复静态导出时 `next/image` 图片缺少 `/epic-blog` 前缀导致封面 404 的问题。
+- 元数据拆分：根布局只保留站点级信息，演示博客独立维护标题模板、Open Graph、JSON-LD 与 canonical；RSS、Sitemap（含结尾斜杠）与 Manifest 同步更新。
+- 兼容合并：完整保留同日自动进化提交带来的搜索弹窗无障碍增强、跳转正文链接与草稿元数据修复，并将搜索跳转与相关测试同步到 `/demo` 前缀；补齐演示站、资产路径与站点 URL 测试，合并后共 5 个测试文件 / 25 项测试。
+- 验证：类型检查、Lint、25 项测试、默认 standalone 构建与静态导出构建全部通过；Node 模式与模拟 `/epic-blog/` 子路径下官网、演示博客、文章页、RSS 与 Sitemap 均返回 200。
+- 视觉检查：完成官网桌面长图、移动端 390px（无横向溢出）、暗色模式与演示博客页面的截图检查。
