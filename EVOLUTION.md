@@ -8,3 +8,5 @@
 - 增加 RSS、Sitemap、Robots、Manifest、JSON-LD 与 Open Graph。
 - 增加 Vitest、ESLint、Prettier、GitHub Actions 与 Docker 部署配置。
 - 验证：类型检查、Lint、5 项测试与生产构建全部通过；生产依赖审计为 0 漏洞。
+- 冒烟测试：首页、文章页、关于页、RSS、Sitemap、Robots、封面图与 CSS 均返回 200。
+- 视觉检查：完成桌面端与移动端首页、桌面端文章页截图检查，并优化标题换行。

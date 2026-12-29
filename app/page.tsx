@@ -20,7 +20,7 @@ export default function HomePage() {
             <Sparkles className="h-3.5 w-3.5 text-primary" />
             为长期写作而生
           </div>
-          <h1 className="text-4xl font-semibold leading-[1.12] tracking-tight sm:text-6xl">
+          <h1 className="text-balance text-4xl font-semibold leading-[1.12] tracking-tight sm:text-6xl">
             写下值得留下的
             <span className="text-primary">想法。</span>
           </h1>

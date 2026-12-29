@@ -93,7 +93,7 @@ export default async function PostPage({ params }: PostPageProps) {
             </Link>
           ))}
         </div>
-        <h1 className="mt-6 text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">
+        <h1 className="mt-6 text-balance text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">
           {post.title}
         </h1>
         <p className="mt-5 text-base leading-8 text-muted-foreground sm:text-lg">{post.summary}</p>
