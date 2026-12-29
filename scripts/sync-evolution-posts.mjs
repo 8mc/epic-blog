@@ -62,7 +62,7 @@ function renderPost(entry) {
     "",
   ].join("\n");
 
-  return `${frontmatter}${content}`;
+  return `${frontmatter}\n${content}`;
 }
 
 function main() {
