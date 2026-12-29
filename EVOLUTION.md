@@ -1,0 +1,10 @@
+# 进化记录
+
+## 2026-12-29 · v0.1.0
+
+- 初始化 Next.js 16 + TypeScript + MDX 博客架构。
+- 实现首页、文章归档、标签筛选、模糊搜索与命令式搜索。
+- 实现深浅色主题、阅读进度、文章目录、分享与相邻文章导航。
+- 增加 RSS、Sitemap、Robots、Manifest、JSON-LD 与 Open Graph。
+- 增加 Vitest、ESLint、Prettier、GitHub Actions 与 Docker 部署配置。
+- 验证：类型检查、Lint、5 项测试与生产构建全部通过；生产依赖审计为 0 漏洞。
