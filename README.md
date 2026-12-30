@@ -16,6 +16,7 @@
 ## 特性
 
 - MDX 内容工作流，支持 frontmatter、GFM、代码高亮与自定义组件
+- 内容层按目录指纹缓存解析结果，文章增删改后自动失效，避免重复读取与解析 MDX
 - 精选文章、文章归档、标签筛选与模糊搜索（`Ctrl/Cmd + K`，支持键盘导航、焦点管理与 ARIA 语义）
 - 跳转正文链接、深浅色主题、阅读进度、文章目录与相邻文章导航
 - 完整的 SEO：Metadata、Open Graph、JSON-LD、Sitemap、Robots、RSS

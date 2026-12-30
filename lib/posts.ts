@@ -5,6 +5,9 @@ import readingTime from "reading-time";
 
 const POSTS_DIRECTORY = path.join(process.cwd(), "content", "posts");
 
+type PostsCache = { signature: string; posts: Post[] };
+let postsCache: PostsCache | undefined;
+
 export type Post = {
   slug: string;
   title: string;
@@ -69,30 +72,57 @@ function readPostFile(fileName: string): Post | null {
   };
 }
 
-export function getAllPosts(options: { includeDrafts?: boolean } = {}): Post[] {
+/**
+ * 用文件名、大小与修改时间作为缓存指纹：新增、删除、重命名或编辑文章后自动失效，
+ * 避免每次渲染都重复读取并解析全部 MDX 文件（Node 模式下单次请求会多次调用内容层）。
+ */
+function directorySignature(fileNames: string[]): string {
+  return fileNames
+    .map((fileName) => {
+      try {
+        const stat = fs.statSync(path.join(POSTS_DIRECTORY, fileName));
+        return `${fileName}:${stat.size}:${stat.mtimeMs}`;
+      } catch {
+        return `${fileName}:missing`;
+      }
+    })
+    .join("|");
+}
+
+function loadPosts(): Post[] {
   if (!fs.existsSync(POSTS_DIRECTORY)) return [];
 
-  return fs
+  const fileNames = fs
     .readdirSync(POSTS_DIRECTORY)
+    .filter((name) => name.endsWith(".mdx"))
+    .sort();
+  const signature = directorySignature(fileNames);
+  if (postsCache?.signature === signature) return postsCache.posts;
+
+  const posts = fileNames
     .map(readPostFile)
     .filter((post): post is Post => Boolean(post))
-    .filter((post) => options.includeDrafts || !post.draft)
     .sort(
       (a, b) =>
         b.date.localeCompare(a.date) ||
         Number(b.featured) - Number(a.featured) ||
         b.slug.localeCompare(a.slug),
     );
+  postsCache = { signature, posts };
+  return posts;
+}
+
+export function getAllPosts(options: { includeDrafts?: boolean } = {}): Post[] {
+  return loadPosts().filter((post) => options.includeDrafts || !post.draft);
 }
 
 export function getPostBySlug(slug: string): Post | undefined {
-  const fullPath = path.join(POSTS_DIRECTORY, `${slug}.mdx`);
-  if (!fs.existsSync(fullPath)) return undefined;
-  return readPostFile(`${slug}.mdx`) ?? undefined;
+  return getAllPosts({ includeDrafts: true }).find((post) => post.slug === slug);
 }
 
 export function getFeaturedPost(): Post | undefined {
-  return getAllPosts().find((post) => post.featured) ?? getAllPosts()[0];
+  const posts = getAllPosts();
+  return posts.find((post) => post.featured) ?? posts[0];
 }
 
 export function getAllTags(): string[] {

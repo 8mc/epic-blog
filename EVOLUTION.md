@@ -66,3 +66,14 @@
   - `lib/site.test.ts`：补充 `pagePath` / `pageUrl` 在 Node 与静态模式下的行为测试；新增 `lib/seo.test.ts`，校验 Sitemap 与 RSS 中的文章 URL 在两种模式下完全一致。
 - 兼容性：仅修正静态导出下页面 URL 的结尾斜杠与元数据一致性，不改变路由结构、文章格式或构建模式；Node 模式的 URL 输出保持不变，无需迁移。
 - 验证结果：`npm run log:evolution` 生成 `evolution-2026-12-30-01.mdx`；`npm run typecheck`、`npm run lint`、`npm run test`（7 个测试文件 / 36 项测试）、`npm run build` 与 `npm run check:static` 全部通过；静态产物 `out/demo/posts/index.html`、`out/demo/posts/evolution-2026-12-30-01/index.html`、`out/feed.xml`、`out/sitemap.xml` 均已包含新文章，且 canonical、RSS 与 Sitemap 的 URL 完全一致。
+
+## 2026-12-31 02:31 CST · 内容层目录指纹缓存与失效机制
+
+- 改进点：性能与安全性。随着每日进化日志持续累积，`getAllPosts()` 每次调用都会同步读取并解析全部 MDX 文件；而单次文章请求中布局（命令式搜索）、页面、元数据、相邻文章等会重复调用内容层多次，在 Node.js 模式下形成线性增长的 I/O 与 frontmatter 解析开销。此外 `getPostBySlug()` 直接按参数拼接文件路径，未限定在文章目录内。
+- 变更内容：
+  - `lib/posts.ts`：新增按目录指纹（各 `.mdx` 文件名、大小与修改时间）缓存解析结果的 `loadPosts()`；文章新增、删除、重命名或修改时指纹变化并自动重建缓存，重复调用不再读取 MDX 文件。`getAllPosts()` 返回过滤后的新数组，避免调用方意外修改缓存；`getPostBySlug()`、`getFeaturedPost()`、`getAllTags()`、`getAdjacentPosts()` 统一复用缓存。
+  - `lib/posts.ts`：`getPostBySlug()` 改为仅在已知文章 slug 中查找，顺带消除按参数拼接路径越界读取的风险。
+  - 新增 `lib/posts-cache.test.ts`：在临时内容目录中验证重复读取只解析一次、编辑/新增/删除草稿后缓存及时失效，以及非法 slug 不会读取目录外文件。
+  - `README.md`：补充内容缓存特性说明。
+- 兼容性：无破坏性变更，文章格式、路由、构建模式与所有导出函数签名保持不变，无需迁移；缓存仅作用于进程内并在文件变化时自动失效。
+- 验证结果：`npm run log:evolution` 生成 `evolution-2026-12-31-01.mdx`；`npm run typecheck`、`npm run lint`、`npm run test`（8 个测试文件 / 40 项测试）、`npm run build` 与 `npm run check:static` 全部通过；静态产物 `out/demo/posts/index.html`、`out/demo/posts/evolution-2026-12-31-01/index.html`、`out/feed.xml`、`out/sitemap.xml` 均已包含新文章，且 canonical、RSS 与 Sitemap 的 URL 保持一致。
