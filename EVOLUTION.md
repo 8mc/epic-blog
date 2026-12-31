@@ -77,3 +77,14 @@
   - `README.md`：补充内容缓存特性说明。
 - 兼容性：无破坏性变更，文章格式、路由、构建模式与所有导出函数签名保持不变，无需迁移；缓存仅作用于进程内并在文件变化时自动失效。
 - 验证结果：`npm run log:evolution` 生成 `evolution-2026-12-31-01.mdx`；`npm run typecheck`、`npm run lint`、`npm run test`（8 个测试文件 / 40 项测试）、`npm run build` 与 `npm run check:static` 全部通过；静态产物 `out/demo/posts/index.html`、`out/demo/posts/evolution-2026-12-31-01/index.html`、`out/feed.xml`、`out/sitemap.xml` 均已包含新文章，且 canonical、RSS 与 Sitemap 的 URL 保持一致。
+
+## 2027-01-01 02:31 CST · 归档页筛选状态可分享与无障碍增强
+
+- 改进点：功能完成度、可访问性与测试覆盖。随着每日进化日志持续累积，归档页成为检索文章的主要入口；但此前只有标签筛选支持 `?tag=` 分享，搜索关键词无法写入地址，标签按钮缺少 `aria-pressed` 选中语义，筛选结果变化也没有面向读屏用户的播报，且浏览器前进/后退不会恢复筛选状态。
+- 变更内容：
+  - `components/posts-explorer.tsx`：统一解析并同步 `?tag=` 与 `?q=` 两个查询参数；标签切换使用 `pushState` 保留历史记录，关键词输入使用 `replaceState` 避免污染历史；监听 `popstate` 以支持浏览器前进/后退恢复筛选，并忽略未知标签。
+  - `components/posts-explorer.tsx`：标签组补充 `role="group"` 与按钮 `aria-pressed`，搜索框改为 `type="search"`（隐藏浏览器原生清除按钮以避免重复），新增 `role="status" aria-live="polite"` 的结果计数提示，让筛选结果对键盘与读屏用户可感知。
+  - 新增 `components/posts-explorer.test.tsx`：覆盖标签与关键词筛选、URL 参数同步、地址恢复与历史导航、清空搜索、未知标签与空结果状态。
+  - `README.md`：补充归档页可分享筛选链接说明。
+- 兼容性：无破坏性变更，原有 `?tag=` 链接、组件 props、路由、文章格式与双模式构建均保持兼容，无需迁移；`q` 为新增的可选查询参数。
+- 验证结果：`npm run log:evolution` 生成 `evolution-2027-01-01-01.mdx`；`npm run typecheck`、`npm run lint`、`npm run test`（9 个测试文件 / 45 项测试）、`npm run build` 与 `npm run check:static` 全部通过；静态产物 `out/demo/posts/index.html`、`out/demo/posts/evolution-2027-01-01-01/index.html`、`out/feed.xml`、`out/sitemap.xml` 均已包含新文章，且 canonical、RSS 与 Sitemap 的 URL 保持一致。

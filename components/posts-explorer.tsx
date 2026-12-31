@@ -7,10 +7,33 @@ import { PostCard } from "@/components/post-card";
 import type { Post } from "@/lib/posts";
 import { cn } from "@/lib/utils";
 
+const ALL_TAG = "全部";
+
+function readFilterParams() {
+  const params = new URLSearchParams(window.location.search);
+  return {
+    query: params.get("q") ?? "",
+    tag: params.get("tag") ?? ALL_TAG,
+  };
+}
+
+function writeFilterParams(query: string, tag: string, mode: "push" | "replace") {
+  const url = new URL(window.location.href);
+  if (query.trim()) url.searchParams.set("q", query.trim());
+  else url.searchParams.delete("q");
+  if (tag !== ALL_TAG) url.searchParams.set("tag", tag);
+  else url.searchParams.delete("tag");
+  window.history[mode === "push" ? "pushState" : "replaceState"](
+    null,
+    "",
+    `${url.pathname}${url.search}${url.hash}`,
+  );
+}
+
 export function PostsExplorer({
   posts,
   tags,
-  initialTag = "全部",
+  initialTag = ALL_TAG,
 }: {
   posts: Post[];
   tags: string[];
@@ -20,23 +43,25 @@ export function PostsExplorer({
   const [activeTag, setActiveTag] = useState(initialTag);
 
   useEffect(() => {
-    const tag = new URLSearchParams(window.location.search).get("tag");
-    if (tag && tags.includes(tag)) {
-      // 静态导出无法在服务端读取查询参数，水合后同步浏览器地址。
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setActiveTag(tag);
-    }
+    const sync = () => {
+      // 静态导出无法在服务端读取查询参数，水合后与浏览器地址（含前进/后退）保持同步。
+      const params = readFilterParams();
+      setActiveTag(params.tag !== ALL_TAG && tags.includes(params.tag) ? params.tag : ALL_TAG);
+      setQuery(params.query);
+    };
+    sync();
+    window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
   }, [tags]);
 
   const selectTag = (tag: string) => {
     setActiveTag(tag);
-    const url = new URL(window.location.href);
-    if (tag === "全部") {
-      url.searchParams.delete("tag");
-    } else {
-      url.searchParams.set("tag", tag);
-    }
-    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    writeFilterParams(query, tag, "push");
+  };
+
+  const updateQuery = (value: string) => {
+    setQuery(value);
+    writeFilterParams(value, activeTag, "replace");
   };
 
   const fuse = useMemo(
@@ -61,16 +86,17 @@ export function PostsExplorer({
       <div className="relative mb-8">
         <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <input
+          type="search"
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => updateQuery(event.target.value)}
           placeholder="搜索文章标题、摘要或标签…"
           aria-label="搜索文章"
-          className="h-12 w-full rounded-full border border-border bg-card pl-11 pr-11 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-primary"
+          className="h-12 w-full rounded-full border border-border bg-card pl-11 pr-11 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-primary [&::-webkit-search-cancel-button]:hidden"
         />
         {query && (
           <button
             type="button"
-            onClick={() => setQuery("")}
+            onClick={() => updateQuery("")}
             className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
             aria-label="清空搜索"
           >
@@ -79,11 +105,12 @@ export function PostsExplorer({
         )}
       </div>
 
-      <div className="mb-10 flex flex-wrap gap-2" aria-label="标签筛选">
-        {["全部", ...tags].map((tag) => (
+      <div className="mb-10 flex flex-wrap gap-2" role="group" aria-label="标签筛选">
+        {[ALL_TAG, ...tags].map((tag) => (
           <button
             key={tag}
             type="button"
+            aria-pressed={activeTag === tag}
             onClick={() => selectTag(tag)}
             className={cn(
               "rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors",
@@ -96,6 +123,12 @@ export function PostsExplorer({
           </button>
         ))}
       </div>
+
+      <p className="mb-4 text-xs text-muted-foreground" role="status" aria-live="polite">
+        {filtered.length === posts.length
+          ? `显示全部 ${posts.length} 篇文章`
+          : `筛选出 ${filtered.length} / ${posts.length} 篇文章`}
+      </p>
 
       {filtered.length > 0 ? (
         <div className="grid gap-6 md:grid-cols-2">
