@@ -1,0 +1,23 @@
+---
+title: "进化日志 2027-01-02 #01：MDX 链接语义与结构化数据安全加固"
+summary: "改进点：功能完成度、可访问性与 SEO。此前 lib/mdx.tsx 仅按「是否以 / 开头」区分站内与外链，导致 rehype-autolink-headings 生成的 #he…"
+date: "2027-01-02"
+tags: ["进化日志", "项目进展"]
+featured: false
+---
+
+> 本文由自动进化流程从 `EVOLUTION.md` 同步生成，记录 Epic Blog 的一次真实演进。
+
+## 2027-01-02 02:33 CST · MDX 链接语义与结构化数据安全加固
+
+- 改进点：功能完成度、可访问性与 SEO。此前 `lib/mdx.tsx` 仅按「是否以 `/` 开头」区分站内与外链，导致 `rehype-autolink-headings` 生成的 `#heading` 标题锚点以及 `mailto:` / `tel:` 链接被误判为外链并加上 `target="_blank"`，点击文章内标题会额外打开一个新标签页；外链缺少 `noopener` 与面向读屏用户的新窗口提示，且 `javascript:` / `data:` 等危险协议未被拦截。同时文章 JSON-LD 直接内联 `JSON.stringify` 结果，frontmatter 中的 `</script>` 可能破坏脚本标签；演示博客布局还覆盖了根布局的 RSS `alternates`，导致 `/demo/*` 页面全部缺少 RSS 自动发现链接，根布局的 RSS 地址在静态模式下也未拼接 basePath。
+- 变更内容：
+  - `lib/mdx.tsx`：新增 `classifyHref()`，按页内锚点、站内路由、外链、联系链接、普通相对链接与不安全协议分类；标题锚点与站内路由保持当前页/客户端跳转，外链固定 `target="_blank" rel="noopener noreferrer"` 并附带 `sr-only` 的「（在新窗口打开）」提示，危险协议降级为纯文本且不输出 `href`，并防止自定义 props 削弱 `rel` / `target`。
+  - 新增 `lib/json-ld.ts`：`serializeJsonLd()` 转义 `<`、`>`、`&` 与 Unicode 行分隔符；`app/demo/layout.tsx` 与 `app/demo/posts/[slug]/page.tsx` 改用该函数输出 JSON-LD。
+  - `lib/site.ts`：新增 `rssAlternates`，统一由 `absoluteUrl("/feed.xml")` 构造 RSS 自动发现元数据；`app/layout.tsx`、`app/demo/layout.tsx` 及演示站四个页面显式声明，规避 Next.js 按层级浅合并 `alternates` 时 `canonical` 覆盖 `types` 的问题，使官网与演示站在 Node 与静态模式下均输出正确的 `<link rel="alternate" type="application/rss+xml">`。
+  - 新增 `lib/mdx.test.tsx` 与 `lib/json-ld.test.ts`，扩展 `lib/seo.test.ts`：覆盖各类链接语义、外链安全属性与读屏提示、危险协议拦截、JSON-LD 转义与 JSON 可解析性，以及双模式下首页与演示站的 RSS 自动发现地址。
+  - `README.md`：补充 MDX 链接语义与安全转义 JSON-LD、RSS 自动发现说明。
+- 兼容性：无破坏性变更，文章格式、路由、组件 props 与双模式构建均保持不变，无需迁移；仅修正页内锚点误开新标签页、外链安全属性与元数据输出。
+- 验证结果：`npm run log:evolution` 生成 `evolution-2027-01-02-01.mdx`；`npm run typecheck`、`npm run lint`、`npm run test`（11 个测试文件 / 56 项测试）、`npm run build` 与 `npm run check:static` 全部通过；静态产物 `out/demo/posts/index.html`、`out/demo/posts/evolution-2027-01-02-01/index.html`、`out/feed.xml`、`out/sitemap.xml` 均已包含新文章，标题锚点不再带 `target="_blank"`，演示站页面包含正确的 RSS 自动发现链接，且 canonical、RSS 与 Sitemap 的 URL 保持一致。
+
+完整历史见仓库根目录的 `EVOLUTION.md`，每次进化的代码变更都会同步到这里。

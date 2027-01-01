@@ -72,6 +72,14 @@ export function pageUrl(path: string) {
 }
 
 /**
+ * RSS 自动发现元数据。Next.js 会按层级浅合并 `alternates`，
+ * 子页面只声明 `canonical` 会覆盖父布局的 `types`，因此各页面需要显式带上。
+ */
+export const rssAlternates = {
+  types: { "application/rss+xml": absoluteUrl("/feed.xml") },
+};
+
+/**
  * next/image 在静态导出（unoptimized）时不会自动拼接 basePath，
  * 内容中的站内图片路径需要显式补上前缀，否则 GitHub Pages 子路径下会 404。
  */

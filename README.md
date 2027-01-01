@@ -19,7 +19,8 @@
 - 内容层按目录指纹缓存解析结果，文章增删改后自动失效，避免重复读取与解析 MDX
 - 精选文章、文章归档、标签筛选与模糊搜索（`Ctrl/Cmd + K`，支持键盘导航、焦点管理与 ARIA 语义）；归档页支持 `?tag=` 与 `?q=` 分享筛选状态并响应浏览器前进/后退
 - 跳转正文链接、深浅色主题、阅读进度、文章目录与相邻文章导航
-- 完整的 SEO：Metadata、Open Graph、JSON-LD、Sitemap、Robots、RSS
+- 完整的 SEO：Metadata、Open Graph、安全转义的 JSON-LD、RSS 自动发现、Sitemap、Robots
+- MDX 链接按语义区分页内锚点、站内路由、外链与联系链接；外链提供 `noopener noreferrer` 与读屏提示，并拦截不安全协议
 - 项目官网与演示博客共用一套设计令牌，演示页顶部带有返回官网的提示条
 - TypeScript、ESLint、Prettier、Vitest 质量门禁
 - Docker 多阶段构建与 GitHub Actions 持续集成

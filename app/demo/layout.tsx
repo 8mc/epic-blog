@@ -3,7 +3,8 @@ import { DemoBanner } from "@/components/demo-banner";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getAllPosts } from "@/lib/posts";
-import { demoRoutes, pageUrl, siteConfig } from "@/lib/site";
+import { serializeJsonLd } from "@/lib/json-ld";
+import { demoRoutes, pageUrl, rssAlternates, siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: {
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
     template: `%s | ${siteConfig.demo.name}`,
   },
   description: siteConfig.demo.description,
+  alternates: rssAlternates,
   openGraph: {
     type: "website",
     locale: "zh_CN",
@@ -44,7 +46,7 @@ export default function DemoLayout({ children }: Readonly<{ children: React.Reac
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <DemoBanner />
       <SiteHeader posts={posts} />
