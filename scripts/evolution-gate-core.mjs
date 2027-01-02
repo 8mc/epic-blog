@@ -40,6 +40,17 @@ export const IGNORED_PATHS = new Set([
   "next-env.d.ts",
 ]);
 
+/** 根据工作区状态与是否存在父提交，确定质量门禁的 diff 基准。 */
+export function resolveDiffRange({ dirty, hasParentCommit }) {
+  if (dirty) return ["HEAD"];
+  if (!hasParentCommit) {
+    throw new Error(
+      "浅克隆缺少 HEAD~1：请在 actions/checkout 中设置 fetch-depth: 2，或先补全父提交后再运行 check:evolution",
+    );
+  }
+  return ["HEAD~1", "HEAD"];
+}
+
 export function isGeneratedPost(fileName) {
   return /^content\/posts\/evolution-\d{4}-\d{2}-\d{2}-\d{2}\.mdx$/.test(fileName);
 }

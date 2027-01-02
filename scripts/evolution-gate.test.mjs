@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   bulletContent,
   parseEvolutionEntries,
+  resolveDiffRange,
   validateLatestEntry,
   validateSubstantiveDiff,
   validateVerificationClaims,
@@ -72,6 +73,14 @@ function runLatestEntry(overrides = {}) {
 }
 
 describe("evolution gate core", () => {
+  it("resolves diff range for dirty tree, full clone and shallow clone", () => {
+    expect(resolveDiffRange({ dirty: true, hasParentCommit: false })).toEqual(["HEAD"]);
+    expect(resolveDiffRange({ dirty: false, hasParentCommit: true })).toEqual(["HEAD~1", "HEAD"]);
+    expect(() => resolveDiffRange({ dirty: false, hasParentCommit: false })).toThrow(
+      "fetch-depth: 2",
+    );
+  });
+
   it("parses chronological entries with per-day sequence", () => {
     const entries = parseEvolutionEntries(
       "## 2027-01-02 02:33 CST · 第一项改进\n\n正文\n\n## 2027-01-02 15:05 CST · 第二项改进\n\n正文",

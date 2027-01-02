@@ -3,6 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import {
+  resolveDiffRange,
   validateLatestEntry,
   validateSubstantiveDiff,
   validateVerificationClaims,
@@ -27,9 +28,18 @@ function shanghaiDate() {
   }-${parts.find((part) => part.type === "day").value}`;
 }
 
+function hasParentCommit() {
+  try {
+    git(["rev-parse", "--verify", "HEAD~1"]);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function collectDiff() {
   const dirty = git(["status", "--porcelain"]).trim().length > 0;
-  const range = dirty ? ["HEAD"] : ["HEAD~1", "HEAD"];
+  const range = resolveDiffRange({ dirty, hasParentCommit: hasParentCommit() });
   const changedFiles = git(["diff", "--name-only", ...range])
     .split("\n")
     .map((line) => line.trim())

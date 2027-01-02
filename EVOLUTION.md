@@ -112,3 +112,15 @@
   - `README.md`、`EVOLUTION.md`：修正标题格式文档（统一为 `YYYY-MM-DD HH:MM CST · <主题>`）并补充门禁验收标准说明。
 - 兼容性：无破坏性变更，文章格式、路由、构建模式与现有命令保持兼容；仅新增 `check:evolution` 命令并在静态检查链路末尾追加门禁，历史进化记录不受影响，无需迁移。
 - 验证结果：`npm run log:evolution` 生成 `evolution-2027-01-02-02.mdx`；`npm run typecheck`、`npm run lint`、`npm run test`（12 个测试文件 / 68 项测试）、`npm run build` 与 `npm run check:static`（含 `check:evolution`）全部通过；静态产物 `out/demo/posts/index.html`、`out/demo/posts/evolution-2027-01-02-02/index.html`、`out/feed.xml`、`out/sitemap.xml` 均已包含新文章，且 canonical、RSS 与 Sitemap 的 URL 保持一致。
+
+## 2027-01-02 15:16 CST · 进化门禁浅克隆兼容性与 CI 诊断
+
+- 改进点：可靠性与开发者体验。质量门禁接入真实 GitHub Actions 后，部署工作流在默认浅克隆（`fetch-depth: 1`）环境下执行 `check:evolution`，因缺少 `HEAD~1` 导致 `git diff HEAD~1 HEAD` 失败，Pages 部署中断；同时脚本在遇到浅克隆时没有可操作的错误提示，难以定位。
+- 变更内容：
+  - `.github/workflows/ci.yml`、`.github/workflows/deploy-pages.yml`：为 `actions/checkout@v4` 设置 `fetch-depth: 2`，保证门禁在已提交状态下可读取父提交并完成差异校验。
+  - `scripts/evolution-gate-core.mjs`：新增 `resolveDiffRange()`，按工作区是否干净与父提交是否存在决定 diff 基准，并在浅克隆下抛出含 `fetch-depth: 2` 修复建议的明确错误。
+  - `scripts/verify-evolution.mjs`：通过 `git rev-parse --verify HEAD~1` 探测父提交并调用 `resolveDiffRange()`，避免直接触发难以理解的 git 报错。
+  - `scripts/evolution-gate.test.mjs`：新增 1 项测试覆盖脏工作区、完整克隆与浅克隆三种 diff 基准场景。
+  - `README.md`：补充 CI / Pages 工作流 `fetch-depth: 2` 依赖说明。
+- 兼容性：无破坏性变更，本地已提交与未提交状态下的 `check:evolution` 行为保持兼容；仅修正 CI 浅克隆环境下父提交缺失的问题，无需迁移。
+- 验证结果：`npm run log:evolution` 生成 `evolution-2027-01-02-03.mdx`；`npm run typecheck`、`npm run lint`、`npm run test`（12 个测试文件 / 70 项测试）、`npm run build` 与 `npm run check:static`（含 `check:evolution`）全部通过；静态产物 `out/demo/posts/index.html`、`out/demo/posts/evolution-2027-01-02-03/index.html`、`out/feed.xml`、`out/sitemap.xml` 均已包含新文章，且 canonical、RSS 与 Sitemap 的 URL 保持一致。
