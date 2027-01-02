@@ -18,7 +18,8 @@
     "post": "node scripts/new-post.mjs",
     "log:evolution": "node scripts/sync-evolution-posts.mjs",
     "check": "npm run typecheck && npm run lint && npm run test && npm run build",
-    "check:static": "npm run typecheck && npm run lint && npm run test && npm run build:static"
+    "check:static": "npm run typecheck && npm run lint && npm run test && npm run build:static && npm run check:evolution",
+    "check:evolution": "node scripts/verify-evolution.mjs"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",

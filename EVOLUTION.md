@@ -1,6 +1,6 @@
 # 进化记录
 
-> 条目标题统一为 `YYYY-MM-DD [HH:MM CST] · <主题>`；`npm run log:evolution` 按日期与当日顺序生成 `evolution-YYYY-MM-DD-NN.mdx` 文章，标题为 `进化日志 YYYY-MM-DD #NN：<主题>`。
+> 条目标题统一为 `YYYY-MM-DD HH:MM CST · <主题>`（主题须具体，禁止以「进化日志」开头或只写版本号）；`npm run log:evolution` 按日期与当日顺序生成 `evolution-YYYY-MM-DD-NN.mdx` 文章，标题为 `进化日志 YYYY-MM-DD #NN：<主题>`。每次进化须通过 `npm run check:evolution` 的实质性改动、测试配套、记录与 diff 一致性及产物核验。
 
 ## 2026-12-29 12:57 CST · 初始化博客架构（v0.1.0）
 
@@ -100,3 +100,15 @@
   - `README.md`：补充 MDX 链接语义与安全转义 JSON-LD、RSS 自动发现说明。
 - 兼容性：无破坏性变更，文章格式、路由、组件 props 与双模式构建均保持不变，无需迁移；仅修正页内锚点误开新标签页、外链安全属性与元数据输出。
 - 验证结果：`npm run log:evolution` 生成 `evolution-2027-01-02-01.mdx`；`npm run typecheck`、`npm run lint`、`npm run test`（11 个测试文件 / 56 项测试）、`npm run build` 与 `npm run check:static` 全部通过；静态产物 `out/demo/posts/index.html`、`out/demo/posts/evolution-2027-01-02-01/index.html`、`out/feed.xml`、`out/sitemap.xml` 均已包含新文章，标题锚点不再带 `target="_blank"`，演示站页面包含正确的 RSS 自动发现链接，且 canonical、RSS 与 Sitemap 的 URL 保持一致。
+
+## 2027-01-02 15:08 CST · 自动进化质量门禁与实证校验
+
+- 改进点：功能完成度、开发者体验与流程可靠性。此前自动进化仅靠任务描述约束「不胡言乱语、不假大空」，没有机器可执行的验收标准，容易出现只改文档与日志、记录中引用不存在或未改动的文件、测试数字与实际不符等「假进化」。本次把质量约束固化为可运行的门禁，接入静态检查与 CI，使每次进化必须先有真实功能与测试，再据实记录。
+- 变更内容：
+  - `scripts/evolution-gate-core.mjs`：新增纯逻辑校验模块，覆盖标题格式与主题具体度、四要素完整度、文件路径真实性与 diff 一致性、实质性功能改动与配套测试门槛、验证声明与产物核对。
+  - `scripts/verify-evolution.mjs`：新增 `npm run check:evolution` 命令行入口，自动采集相对上一次提交的差异与未跟踪文件、实跑测试并解析 JSON 报告、核验静态产物后输出可读诊断并按失败码拦截。
+  - `scripts/evolution-gate.test.mjs` 与 `vitest.config.mts`：新增 11 项门禁单元测试并扩展测试匹配规则，覆盖空泛标题、虚构或遗漏文件路径、仅文档改动、测试数虚报与产物缺失等反例。
+  - `package.json`、`.github/workflows/ci.yml`：将 `check:evolution` 接入 `check:static` 与 CI，使 GitHub Pages 与持续集成均执行同一套质量门禁。
+  - `README.md`、`EVOLUTION.md`：修正标题格式文档（统一为 `YYYY-MM-DD HH:MM CST · <主题>`）并补充门禁验收标准说明。
+- 兼容性：无破坏性变更，文章格式、路由、构建模式与现有命令保持兼容；仅新增 `check:evolution` 命令并在静态检查链路末尾追加门禁，历史进化记录不受影响，无需迁移。
+- 验证结果：`npm run log:evolution` 生成 `evolution-2027-01-02-02.mdx`；`npm run typecheck`、`npm run lint`、`npm run test`（12 个测试文件 / 68 项测试）、`npm run build` 与 `npm run check:static`（含 `check:evolution`）全部通过；静态产物 `out/demo/posts/index.html`、`out/demo/posts/evolution-2027-01-02-02/index.html`、`out/feed.xml`、`out/sitemap.xml` 均已包含新文章，且 canonical、RSS 与 Sitemap 的 URL 保持一致。

@@ -77,24 +77,36 @@ cover: "/covers/orbit.svg"
 
 ## 常用命令
 
-| 命令                     | 说明                               |
-| ------------------------ | ---------------------------------- |
-| `npm run dev`            | 启动开发服务器                     |
-| `npm run build`          | 生产构建（Node.js standalone）     |
-| `npm run start`          | 启动生产服务器                     |
-| `npm run build:static`   | 静态导出到 `out/`（GitHub Pages）  |
-| `npm run check`          | 类型检查、Lint、测试与默认构建     |
-| `npm run check:static`   | 类型检查、Lint、测试与静态构建     |
-| `npm run post -- <slug>` | 创建新文章                         |
-| `npm run log:evolution`  | 将 `EVOLUTION.md` 同步为演示站文章 |
+| 命令                      | 说明                                         |
+| ------------------------- | -------------------------------------------- |
+| `npm run dev`             | 启动开发服务器                               |
+| `npm run build`           | 生产构建（Node.js standalone）               |
+| `npm run start`           | 启动生产服务器                               |
+| `npm run build:static`    | 静态导出到 `out/`（GitHub Pages）            |
+| `npm run check`           | 类型检查、Lint、测试与默认构建               |
+| `npm run check:static`    | 类型检查、Lint、测试、静态构建与进化质量门禁 |
+| `npm run check:evolution` | 校验本次进化是否具备实质改动与真实记录       |
+| `npm run post -- <slug>`  | 创建新文章                                   |
+| `npm run log:evolution`   | 将 `EVOLUTION.md` 同步为演示站文章           |
 
 ## 自动进化与日志同步
 
 项目配置了每天凌晨 02:30 的自动进化任务：每次完成一项改进后，会在 `EVOLUTION.md` 追加记录，并运行 `npm run log:evolution` 将每条记录同步生成 `content/posts/evolution-*.mdx` 文章。因此演示博客的文章列表、标签筛选与 RSS 会持续呈现项目的真实演进轨迹。
 
-命名规范：`EVOLUTION.md` 条目标题为 `YYYY-MM-DD [HH:MM CST] · <主题>`；生成的文章文件名为 `evolution-YYYY-MM-DD-NN.mdx`（NN 为当日第几条），文章标题为 `进化日志 YYYY-MM-DD #NN：<主题>`。
+命名规范：`EVOLUTION.md` 条目标题为 `YYYY-MM-DD HH:MM CST · <主题>`（主题须具体，不能以「进化日志」开头或只写版本号）；生成的文章文件名为 `evolution-YYYY-MM-DD-NN.mdx`（NN 为当日第几条），文章标题为 `进化日志 YYYY-MM-DD #NN：<主题>`。
 
 该同步是幂等的：已存在的文章会在记录更新时被覆盖，过期或非规范命名的产物会自动清理；`lib/evolution-sync.test.ts` 会校验每条进化记录都有对应的演示站文章且命名规范一致。
+
+### 进化质量门禁
+
+为避免自动进化出现空泛描述、无实质改动或与代码不一致的记录，`npm run check:evolution` 已接入 `check:static` 与 CI / Pages 工作流，逐项机械校验：
+
+1. **标题与结构**：时间格式、主题具体程度、日期顺序，以及「改进点 / 变更内容 / 兼容性 / 验证结果」四要素的完整度。
+2. **实质性改动**：相对上一次提交必须修改真实功能代码（累计增删不少于 5 行），且必须新增或扩充至少 3 行测试代码；仅改文档、日志或生成的文章会被拒绝。
+3. **记录与 diff 一致**：「变更内容」引用的文件路径必须真实存在且确实在本次改动中，所有功能与测试改动也必须在记录中点名。
+4. **验证结果可核对**：实际执行测试并比对记录中声明的测试文件数与用例数，同时确认 `out/demo/posts/index.html`、本次文章页、`out/feed.xml` 与 `out/sitemap.xml` 均已包含新文章。
+
+因此每次自动进化必须先实现功能、补齐测试、跑完双模式检查，再据实填写进化记录，任何虚构或敷衍的内容都会在提交前被拦截。
 
 ## 部署
 
